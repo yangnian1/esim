@@ -272,12 +272,19 @@ async function Destinations({ lng }: { lng: string }) {
   )
 }
 
+// Impact requires a value attribute; Next's metadata API emits content instead.
+const impactVerification = {
+  name: 'impact-site-verification',
+  value: '43eea6d1-94f9-45e5-b94e-20eaea732d75',
+}
+
 export default async function Home({ params }: { params: Promise<{ lng: string }> }) {
   const { lng } = await params
   const t = (key: string) => translations[lng]?.[key] || translations['en']?.[key] || key
 
   return (
     <main className="flex min-h-screen flex-col bg-[#F0F9FF]">
+      <meta {...impactVerification} />
       {/* Hero Section with Image Background */}
       <section className="relative overflow-hidden bg-blue-950 py-16 text-white md:py-28">
         {/* Background Image with Overlay */}
