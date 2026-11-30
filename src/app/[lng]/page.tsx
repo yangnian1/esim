@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import { buildPageMetadata } from '@/lib/seo'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Suspense } from 'react'
 import { getProducts, getLandingPagesForLocale } from '@/lib/supabase-services'
 import { ProductImage } from '@/components/ProductImage'
-import { Globe, Zap, Wallet, MapPin } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 
 // 静态翻译映射
 const translations: Record<string, Record<string, string>> = {
@@ -14,7 +15,7 @@ const translations: Record<string, Record<string, string>> = {
     destinations_cta: 'View guide',
     title: 'Global eSIM Service',
     subtitle: 'Stay connected worldwide with our reliable eSIM solutions',
-    hero_text: 'Welcome to the future of mobile connectivity',
+    guides_title: 'Travel eSIM guides',
     learn_more: 'Learn More',
     view_all_products: 'View All Products',
     view_all_articles: 'View All Articles',
@@ -23,15 +24,8 @@ const translations: Record<string, Record<string, string>> = {
     no_products: 'No products available',
     validity: 'Validity',
     days: 'days',
-    stock: 'Stock',
     country: 'Country',
     view_details: 'View Details',
-    global_coverage_title: 'Global Coverage',
-    global_coverage_desc: 'Connect in over 190 countries with high-speed 4G/5G networks.',
-    instant_activation_title: 'Instant Activation',
-    instant_activation_desc: 'Scan the QR code and get connected immediately. No physical SIM needed.',
-    save_roaming_title: 'Save on Roaming',
-    save_roaming_desc: 'Affordable local rates. Say goodbye to expensive roaming fees.',
   },
   zh: {
     destinations_title: '热门目的地',
@@ -39,7 +33,7 @@ const translations: Record<string, Record<string, string>> = {
     destinations_cta: '查看指南',
     title: '全球 eSIM 服务',
     subtitle: '使用我们可靠的 eSIM 解决方案保持全球连接',
-    hero_text: '欢迎来到移动连接的未来',
+    guides_title: '旅行 eSIM 指南',
     learn_more: '了解更多',
     view_all_products: '查看所有产品',
     view_all_articles: '查看所有文章',
@@ -48,40 +42,26 @@ const translations: Record<string, Record<string, string>> = {
     no_products: '暂无产品',
     validity: '有效期',
     days: '天',
-    stock: '库存',
     country: '国家',
     view_details: '查看详情',
-    global_coverage_title: '全球覆盖',
-    global_coverage_desc: '在 190 多个国家/地区连接高速 4G/5G 网络。',
-    instant_activation_title: '即时激活',
-    instant_activation_desc: '扫描二维码即可立即连接。无需实体 SIM 卡。',
-    save_roaming_title: '节省漫游费',
-    save_roaming_desc: '实惠的本地费率。告别昂贵的漫游费用。',
   },
   de: {
     destinations_title: 'Beliebte Reiseziele',
     destinations_desc: 'Länder-Ratgeber mit Tarifvergleich, Aktivierung und häufigen Fragen.',
     destinations_cta: 'Zum Ratgeber',
-    title: 'Globaler eSIM-Service',
-    subtitle: 'Bleiben Sie weltweit mit unseren zuverlässigen eSIM-Lösungen verbunden',
-    hero_text: 'Willkommen in der Zukunft der mobilen Konnektivität',
-    learn_more: 'Mehr erfahren',
-    view_all_products: 'Alle Produkte anzeigen',
-    view_all_articles: 'Alle Artikel anzeigen',
-    featured_products: 'Ausgewählte Produkte',
+    title: 'eSIM für die Türkei: Tarife und Tipps für deine Reise',
+    subtitle: 'Vergleiche Datenvolumen, Laufzeit und Preis. Unsere Ratgeber erklären, wie du deine eSIM einrichtest und in der Türkei erreichbar bleibst.',
+    guides_title: 'Ratgeber für deine Türkei-Reise',
+    learn_more: 'Türkei-Tarife vergleichen',
+    view_all_products: 'Alle Tarife ansehen',
+    view_all_articles: 'Alle Ratgeber lesen',
+    featured_products: 'Ausgewählte Datentarife',
     loading_products: 'Produkte werden geladen...',
     no_products: 'Keine Produkte verfügbar',
     validity: 'Gültigkeit',
     days: 'Tage',
-    stock: 'Lager',
     country: 'Land',
     view_details: 'Details anzeigen',
-    global_coverage_title: 'Weltweite Abdeckung',
-    global_coverage_desc: 'Verbinden Sie sich in über 190 Ländern mit High-Speed 4G/5G Netzwerken.',
-    instant_activation_title: 'Sofortige Aktivierung',
-    instant_activation_desc: 'QR-Code scannen und sofort verbinden. Keine physische SIM erforderlich.',
-    save_roaming_title: 'Roaming sparen',
-    save_roaming_desc: 'Günstige lokale Tarife. Verabschieden Sie sich von teuren Roaming-Gebühren.',
   },
 }
 
@@ -164,12 +144,6 @@ async function FeaturedProducts({ lng }: { lng: string }) {
                     </span>
                   </div>
                 )}
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-500">{t('stock')}:</span>
-                  <span className={`font-medium ${(product.stock ?? 0) > 0 ? 'text-green-600' : 'text-red-500'}`}>
-                    {product.stock ?? 0}
-                  </span>
-                </div>
               </div>
 
               {/* 价格和按钮 */}
@@ -222,8 +196,8 @@ function ProductsLoading({ lng }: { lng: string }) {
 // 12 个 URL 共用一个 title —— 对多语种站是致命的。
 const SEO_COPY = {
   de: {
-    title: 'eSIM für Reisen – Tarife vergleichen',
-    description: 'Vergleiche Reise-eSIMs, finde den passenden Datentarif für dein Reiseziel und geh direkt nach der Landung online.',
+    title: 'hello esims – eSIM-Ratgeber für deine Türkei-Reise',
+    description: 'Plane deine Türkei-Reise mit unserem eSIM-Ratgeber. Hier findest du den Tarifvergleich sowie Hilfe zur Einrichtung und zum Telefonieren unterwegs.',
   },
   en: {
     title: 'Travel eSIM – Compare Data Plans',
@@ -305,61 +279,34 @@ export default async function Home({ params }: { params: Promise<{ lng: string }
   return (
     <main className="flex min-h-screen flex-col bg-[#F0F9FF]">
       {/* Hero Section with Image Background */}
-      <section className="relative text-white py-32 overflow-hidden">
+      <section className="relative overflow-hidden bg-blue-950 py-16 text-white md:py-28">
         {/* Background Image with Overlay */}
         <div className="absolute inset-0 z-0">
-          <img
+          <Image
             src="/images/hero_bg.png"
-            alt="Global eSIM Travel Connectivity"
-            className="w-full h-full object-cover"
+            alt=""
+            fill
+            sizes="100vw"
+            preload
+            className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-blue-900/90 to-blue-800/75 mix-blend-multiply"></div>
+          <div className="absolute inset-0 bg-blue-950/75"></div>
         </div>
 
         <div className="container mx-auto px-4 text-center relative z-10">
-          <h1 className="text-4xl md:text-6xl font-extrabold mb-6 tracking-tight drop-shadow-lg">
+          <h1 className="mx-auto mb-6 max-w-4xl text-balance text-4xl font-extrabold tracking-tight md:text-6xl">
             {t('title')}
           </h1>
-          <p className="text-xl md:text-2xl mb-10 max-w-3xl mx-auto font-light text-blue-100 drop-shadow-md">
+          <p className="mx-auto mb-8 max-w-2xl text-lg leading-relaxed text-blue-50 md:text-xl">
             {t('subtitle')}
-          </p>
-          <p className="text-lg mb-12 opacity-95 max-w-2xl mx-auto drop-shadow-sm font-medium">
-            {t('hero_text')}
           </p>
 
           <Link
-            href={`/${lng}/products`}
-            className="inline-block bg-[#F97316] text-white px-10 py-4 rounded-full font-bold shadow-xl hover:bg-orange-600 hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 transform"
+            href={lng === 'de' ? '/de/esim-tuerkei' : `/${lng}/products`}
+            className="inline-block rounded-full bg-[#F97316] px-7 py-4 font-bold text-slate-950 shadow-xl hover:bg-orange-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             {t('learn_more')}
           </Link>
-        </div>
-      </section>
-
-      {/* Features Section (New Visuals) */}
-      <section className="py-16 bg-white -mt-10 relative z-20 container mx-auto rounded-xl shadow-xl px-6 max-w-6xl">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-          <div className="p-6">
-            <div className="w-20 h-20 mx-auto mb-6 bg-blue-50 rounded-full p-4 flex items-center justify-center transition-transform hover:scale-110 duration-300">
-              <Globe className="w-10 h-10 text-[#0EA5E9]" />
-            </div>
-            <h3 className="text-xl font-bold text-[#0C4A6E] mb-3">{t('global_coverage_title')}</h3>
-            <p className="text-gray-600">{t('global_coverage_desc')}</p>
-          </div>
-          <div className="p-6 border-l-0 md:border-l border-r-0 md:border-r border-blue-100">
-            <div className="w-20 h-20 mx-auto mb-6 bg-orange-50 rounded-full p-4 flex items-center justify-center transition-transform hover:scale-110 duration-300">
-              <Zap className="w-10 h-10 text-[#F97316]" />
-            </div>
-            <h3 className="text-xl font-bold text-[#0C4A6E] mb-3">{t('instant_activation_title')}</h3>
-            <p className="text-gray-600">{t('instant_activation_desc')}</p>
-          </div>
-          <div className="p-6">
-            <div className="w-20 h-20 mx-auto mb-6 bg-green-50 rounded-full p-4 flex items-center justify-center transition-transform hover:scale-110 duration-300">
-              <Wallet className="w-10 h-10 text-green-600" />
-            </div>
-            <h3 className="text-xl font-bold text-[#0C4A6E] mb-3">{t('save_roaming_title')}</h3>
-            <p className="text-gray-600">{t('save_roaming_desc')}</p>
-          </div>
         </div>
       </section>
 
@@ -374,7 +321,6 @@ export default async function Home({ params }: { params: Promise<{ lng: string }
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-[#0C4A6E] mb-4">{t('featured_products')}</h2>
             <div className="w-24 h-1 bg-[#F97316] mx-auto rounded-full"></div>
-            <p className="text-gray-500 mt-4 max-w-2xl mx-auto">Discover our best-selling data plans for top destinations.</p>
           </div>
 
           <Suspense fallback={<ProductsLoading lng={lng} />}>
@@ -386,8 +332,7 @@ export default async function Home({ params }: { params: Promise<{ lng: string }
       {/* Blog Section */}
       <section className="py-20 bg-white border-t border-blue-50">
         <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl font-bold mb-6 text-[#0C4A6E]">{lng === 'zh' ? '最新资讯' : 'Latest News'}</h2>
-          <p className="text-gray-500 mb-10 text-lg">{lng === 'zh' ? '文章内容即将上线' : 'Articles coming soon'}</p>
+          <h2 className="text-3xl font-bold mb-6 text-[#0C4A6E]">{t('guides_title')}</h2>
 
           <Link
             href={`/${lng}/blog`}
