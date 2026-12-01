@@ -63,7 +63,7 @@ export default async function RootLayout({
     <html lang={lng} dir="ltr">
       {/* Impact requires this literal tag before React's charset and viewport tags. */}
       <head suppressHydrationWarning dangerouslySetInnerHTML={{
-        __html: '<meta name="impact-site-verification" value="43eea6d1-94f9-45e5-b94e-20eaea732d75">',
+        __html: '<meta name="impact-site-verification" value="909e5210-51b6-4399-adf9-6ca6e3268e6d">',
       }} />
       <body className="antialiased font-sans">
           <Header lng={lng} />
