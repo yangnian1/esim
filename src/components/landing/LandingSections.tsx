@@ -139,6 +139,16 @@ function RichText({ section }: { section: RichTextSection }) {
               {p.text}
             </p>
           ))}
+          {section.link && (
+            <p>
+              <Link
+                href={section.link.href}
+                className="font-medium text-purple-800 underline underline-offset-4 hover:text-purple-900 focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                {section.link.label}
+              </Link>
+            </p>
+          )}
         </div>
       </div>
     </section>

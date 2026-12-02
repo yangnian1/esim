@@ -69,9 +69,14 @@ export async function POST(request: NextRequest) {
   revalidatePath('/sitemap.xml')
   paths += 1
 
+  // 比较页里的攻略入口也由后台内容管理。
+  revalidatePath('/[lng]/[slug]', 'page')
+  paths += 1
+
   for (const lng of languages) {
+    revalidatePath(`/${lng}`)
     revalidatePath(`/${lng}/blog`)
-    paths += 1
+    paths += 2
   }
 
   // 只刷新真实存在的 locale+slug 组合，和 sitemap / generateStaticParams 保持一致

@@ -40,6 +40,7 @@ export interface RichTextSection {
   type: 'richtext'
   heading?: string
   paragraphs: Array<{ strong?: string; text: string }>
+  link?: LandingLink
 }
 
 /** 步骤组：如「出发前 / 抵达后」 */
@@ -107,12 +108,16 @@ export function parseLandingContent(raw: unknown): LandingContent {
   })()
 
   const sections = Array.isArray(obj.sections)
-    ? obj.sections.filter(
-        (sec): sec is LandingSection =>
-          !!sec &&
-          typeof sec === 'object' &&
-          SECTION_TYPES.includes((sec as { type?: string }).type as (typeof SECTION_TYPES)[number])
-      )
+    ? obj.sections
+        .filter(
+          (sec): sec is LandingSection =>
+            !!sec &&
+            typeof sec === 'object' &&
+            SECTION_TYPES.includes((sec as { type?: string }).type as (typeof SECTION_TYPES)[number])
+        )
+        .map((section) =>
+          section.type === 'richtext' ? { ...section, link: parseLink(section.link) } : section
+        )
     : undefined
 
   return { hero, sections }

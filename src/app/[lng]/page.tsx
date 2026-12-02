@@ -3,6 +3,7 @@ import { buildPageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Suspense } from 'react'
+import { getPublishedPosts } from '@/lib/blog'
 import { getProducts, getLandingPagesForLocale } from '@/lib/supabase-services'
 import { ProductImage } from '@/components/ProductImage'
 import { MapPin } from 'lucide-react'
@@ -51,7 +52,7 @@ const translations: Record<string, Record<string, string>> = {
     destinations_cta: 'Zum Ratgeber',
     title: 'eSIM für die Türkei: Tarife und Tipps für deine Reise',
     subtitle: 'Vergleiche Datenvolumen, Laufzeit und Preis. Unsere Ratgeber erklären, wie du deine eSIM einrichtest und in der Türkei erreichbar bleibst.',
-    guides_title: 'Ratgeber für deine Türkei-Reise',
+    guides_title: 'Ratgeber für deine Reise',
     learn_more: 'Türkei-Tarife vergleichen',
     view_all_products: 'Alle Tarife ansehen',
     view_all_articles: 'Alle Ratgeber lesen',
@@ -233,6 +234,8 @@ async function Destinations({ lng }: { lng: string }) {
   const { data: pages } = await getLandingPagesForLocale(lng)
 
   if (pages.length === 0) return null
+  // 德语首屏已经直接链接到土耳其，只有这一个目的地时不用重复展示。
+  if (lng === 'de' && pages.length === 1 && pages[0].slug === 'esim-tuerkei') return null
 
   return (
     <section className="py-20 bg-white border-t border-blue-50">
@@ -267,6 +270,39 @@ async function Destinations({ lng }: { lng: string }) {
             </Link>
           ))}
         </div>
+      </div>
+    </section>
+  )
+}
+
+async function TravelGuides({ lng }: { lng: string }) {
+  const copy = translations[lng] || translations.en
+  const { data: posts } = await getPublishedPosts(lng, 4)
+  const guides = posts.filter((post) => post.title.trim() && post.body.trim())
+  if (guides.length === 0) return null
+
+  return (
+    <section aria-labelledby="travel-guides" className="border-b border-sky-100 bg-white py-12 md:py-16">
+      <div className="container mx-auto max-w-6xl px-4">
+        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
+          <h2 id="travel-guides" className="text-3xl font-bold text-[#0C4A6E]">{copy.guides_title}</h2>
+          <Link href={`/${lng}/blog`} className="text-sm font-semibold text-sky-800 underline underline-offset-4">
+            {copy.view_all_articles}
+          </Link>
+        </div>
+        <ul className="grid gap-4 md:grid-cols-2">
+          {guides.map((post) => (
+            <li key={post.id}>
+              <Link
+                href={`/${lng}/blog/${post.slug.replace(/^\/+/, '')}`}
+                className="group block h-full rounded-xl border border-sky-100 bg-sky-50/50 p-5 hover:border-sky-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-800"
+              >
+                <h3 className="text-lg font-semibold leading-snug text-[#0C4A6E] group-hover:underline">{post.title}</h3>
+                {post.excerpt && <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-700">{post.excerpt}</p>}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )
@@ -310,7 +346,10 @@ export default async function Home({ params }: { params: Promise<{ lng: string }
         </div>
       </section>
 
-      {/* Popular Destinations —— 落地页的站内入口，放在产品之前保证权重 */}
+      <Suspense fallback={null}>
+        <TravelGuides lng={lng} />
+      </Suspense>
+
       <Suspense fallback={null}>
         <Destinations lng={lng} />
       </Suspense>
@@ -329,19 +368,6 @@ export default async function Home({ params }: { params: Promise<{ lng: string }
         </div>
       </section>
 
-      {/* Blog Section */}
-      <section className="py-20 bg-white border-t border-blue-50">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl font-bold mb-6 text-[#0C4A6E]">{t('guides_title')}</h2>
-
-          <Link
-            href={`/${lng}/blog`}
-            className="inline-block border-2 border-[#0C4A6E] text-[#0C4A6E] px-8 py-3 rounded-lg font-semibold hover:bg-[#0C4A6E] hover:text-white transition-colors duration-300"
-          >
-            {t('view_all_articles')}
-          </Link>
-        </div>
-      </section>
     </main>
   )
 }
