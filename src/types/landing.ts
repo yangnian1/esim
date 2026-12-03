@@ -35,6 +35,17 @@ export interface ProductsSection {
   anchor?: string
 }
 
+/** Editorial selection of active products, ordered by slug in the CMS. */
+export interface PlanComparisonSection {
+  type: 'plan-comparison'
+  heading: string
+  anchor: string
+  country: string
+  intro?: string
+  plans: Array<{ slug: string; hotspotNote?: string }>
+  link?: LandingLink
+}
+
 /** 富文本段落，支持每段一个加粗前缀 */
 export interface RichTextSection {
   type: 'richtext'
@@ -70,6 +81,7 @@ export interface CtaSection {
 export type LandingSection =
   | CardsSection
   | ProductsSection
+  | PlanComparisonSection
   | RichTextSection
   | StepsSection
   | CalloutSection
@@ -90,7 +102,7 @@ export interface LandingFaq {
   a: string
 }
 
-const SECTION_TYPES = ['cards', 'products', 'richtext', 'steps', 'callout', 'cta'] as const
+const SECTION_TYPES = ['cards', 'products', 'plan-comparison', 'richtext', 'steps', 'callout', 'cta'] as const
 
 /** 把库里的 JSONB 收窄成 LandingContent，任何不认识的东西直接丢掉而不是抛错 */
 export function parseLandingContent(raw: unknown): LandingContent {
@@ -115,9 +127,23 @@ export function parseLandingContent(raw: unknown): LandingContent {
             typeof sec === 'object' &&
             SECTION_TYPES.includes((sec as { type?: string }).type as (typeof SECTION_TYPES)[number])
         )
-        .map((section) =>
-          section.type === 'richtext' ? { ...section, link: parseLink(section.link) } : section
-        )
+        .flatMap((section): LandingSection[] => {
+          if (section.type === 'richtext') return [{ ...section, link: parseLink(section.link) }]
+          if (section.type !== 'plan-comparison') return [section]
+          if (!isNonEmptyString(section.heading) || !isNonEmptyString(section.anchor) ||
+              !isNonEmptyString(section.country) || !Array.isArray(section.plans)) return []
+          const plans = section.plans.filter((p) => p && isNonEmptyString(p.slug)).map((p) => ({
+            slug: p.slug,
+            hotspotNote: isNonEmptyString(p.hotspotNote) ? p.hotspotNote : undefined,
+          }))
+          if (plans.length === 0) return []
+          return [{
+            ...section,
+            plans,
+            intro: isNonEmptyString(section.intro) ? section.intro : undefined,
+            link: parseLink(section.link),
+          }]
+        })
     : undefined
 
   return { hero, sections }

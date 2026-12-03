@@ -132,9 +132,9 @@ export default async function ImpressumPage({ params }: { params: Promise<{ lng:
             <h2 className="text-2xl font-bold text-gray-900 mb-4">Hinweis zu Werbelinks</h2>
             <p className="text-gray-700 leading-relaxed">
               hello esims ist eine Vergleichs- und Ratgeberseite und verkauft selbst keine eSIMs.
-              Links zu Anbietern sind Werbelinks: Wenn du darüber buchst, erhalten wir unter
-              Umständen eine Provision. Für dich ändert sich der Preis dadurch nicht. Diese Links
-              sind dort gekennzeichnet, wo sie stehen.
+              Bei Buchungen über einen als Werbung gekennzeichneten Link können wir eine
+              Provision erhalten. Für dich bleibt der Preis gleich. Wir verlinken auch direkt
+              zu Anbietern, von denen wir keine Provision erhalten.
             </p>
           </div>
 

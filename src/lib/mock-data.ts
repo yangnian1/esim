@@ -78,8 +78,8 @@ export const mockArticles: Article[] = [
 ]
 
 // 工具函数
-export const formatPrice = (price: number, currency: string = 'USD'): string => {
-  return new Intl.NumberFormat('en-US', {
+export const formatPrice = (price: number, currency = 'USD', locale = 'en-US'): string => {
+  return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: currency,
   }).format(price)

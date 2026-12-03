@@ -815,6 +815,7 @@ export const Constants = {
 // 应用层类型定义（带本地化）
 export interface LocalizedProduct {
   id: number
+  slug: string | null
   /** 本地化后的产品名；没有本地化时退回 esim_products.name（英文原名） */
   name: string
   description: string // 已提取的本地化描述
@@ -832,8 +833,10 @@ export interface LocalizedProduct {
   country: string | null
   validity_days: number | null
   image_url: string | null
-  /** 联盟商落地页链接；为空表示不可跳转，前端应隐藏 CTA。出站一律走 /api/go/{id} */
   affiliate_url: string | null
+  outbound_link_kind: import('@/lib/merchant-destination').MerchantLinkKind | null
+  hotspot_supported: boolean | null
+  last_synced_at: string | null
   /** providers 表外键。展示名要 join providers.name，不要在这里存自由文本 */
   provider_id: number | null
   /** join providers 得到的展示名；realtime 推送时为 null */

@@ -29,7 +29,7 @@ const translations: Record<string, Record<string, string>> = {
       'Prices and rules change. If something on this site is out of date or wrong, write to us with the page address — we correct the article and note what changed.',
     disclosure_title: 'How this site is funded',
     disclosure_text:
-      'Links to providers on this site are advertising links. If you book through one, we may earn a commission; the price stays the same for you. Those links are labelled where they appear.',
+      'We label links that can earn us a commission. Your price stays the same. We also link directly to providers without earning a commission.',
     back_to_home: 'Back to Home',
   },
   de: {
@@ -47,7 +47,7 @@ const translations: Record<string, Record<string, string>> = {
       'Preise und Regeln ändern sich. Wenn etwas auf dieser Seite veraltet oder falsch ist, schreib uns mit der Seitenadresse – wir korrigieren den Artikel und schreiben dazu, was sich geändert hat.',
     disclosure_title: 'Wie sich diese Seite finanziert',
     disclosure_text:
-      'Links zu Anbietern auf dieser Seite sind Werbelinks. Wenn du darüber buchst, erhalten wir unter Umständen eine Provision; für dich ändert sich der Preis nicht. Diese Links sind dort gekennzeichnet, wo sie stehen.',
+      'Wir kennzeichnen Links, über die wir bei einer Buchung eine Provision erhalten können. Für dich bleibt der Preis gleich. Wir verlinken auch ohne Provision auf die Websites der Anbieter.',
     back_to_home: 'Zurück zur Startseite',
   },
   zh: {
@@ -63,7 +63,7 @@ const translations: Record<string, Record<string, string>> = {
     correction_desc: '价格和规则会变。如果本站有内容过期或写错了，把页面地址发给我们 —— 我们会更正文章并说明改了什么。',
     disclosure_title: '本站如何维持运营',
     disclosure_text:
-      '本站指向供应商的链接是广告链接。通过它下单，我们可能获得佣金，你支付的价格不变。这类链接在出现的位置都有标注。',
+      '可能获得佣金的链接会在旁边标注。通过这类链接购买，你支付的价格不变。我们也提供不收取佣金的官网链接。',
     back_to_home: '返回首页',
   },
 }

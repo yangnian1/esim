@@ -1,7 +1,7 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import type { LocalizedProduct } from '@/types/supabase'
-import { formatPrice, getImageUrl } from '@/lib/mock-data'
+import { formatPrice } from '@/lib/mock-data'
+import { ProductImage } from '@/components/ProductImage'
 
 type TurkeyPlansWidgetProps = {
   products: LocalizedProduct[]
@@ -37,16 +37,7 @@ export function TurkeyPlansWidget({ products, lng }: TurkeyPlansWidgetProps) {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
         {products.map((product) => (
           <div key={product.id} className="bg-white rounded-lg shadow-md overflow-hidden flex flex-col h-full">
-            <div className="relative w-full h-40">
-              <Image
-                src={getImageUrl(product.image_url || undefined)}
-                alt={product.name}
-                fill
-                style={{ objectFit: 'cover' }}
-                className="transition-transform duration-300 hover:scale-105"
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              />
-            </div>
+            <ProductImage imageUrl={product.image_url} alt={product.name} country={product.country} />
             <div className="p-4 flex flex-col flex-grow">
               <h4 className="text-base font-semibold text-gray-900 mb-2 line-clamp-2">{product.name}</h4>
               {product.description && (
@@ -54,7 +45,7 @@ export function TurkeyPlansWidget({ products, lng }: TurkeyPlansWidgetProps) {
               )}
               <div className="mt-auto flex items-center justify-between">
                 <div className="text-lg font-semibold text-blue-600">
-                  {formatPrice(product.price, 'USD')}
+                  {formatPrice(product.price, product.currency || 'USD', lng)}
                 </div>
                 {product.validity_days ? (
                   <span className="text-xs text-gray-500">

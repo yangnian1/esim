@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { getProducts } from '@/lib/supabase-services'
+import { PlanComparison } from '@/components/landing/PlanComparison'
 import type {
   CalloutSection,
   CardsSection,
@@ -102,6 +103,7 @@ async function Products({ section, lng }: { section: ProductsSection; lng: strin
                         >
                           {p.name}
                         </Link>
+                        {p.provider_name && <span className="mt-1 block text-sm text-gray-600">{p.provider_name}</span>}
                       </td>
                       <td className="py-3 px-4 text-sm text-gray-600">{p.data_label ?? '–'}</td>
                       <td className="py-3 px-4 text-sm text-gray-600">
@@ -239,6 +241,8 @@ export function LandingSectionRenderer({
       return <Cards section={section} />
     case 'products':
       return <Products section={section} lng={lng} />
+    case 'plan-comparison':
+      return <PlanComparison section={section} lng={lng} />
     case 'richtext':
       return <RichText section={section} />
     case 'steps':

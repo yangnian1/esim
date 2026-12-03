@@ -1,4 +1,5 @@
 import { supabase, extractLocalized, handleSupabaseError } from './supabase'
+import { getMerchantDestination } from './merchant-destination'
 import { languages } from '@/i18n/settings'
 import type { LocalizedProduct, LocalizedBlogPost, Database, BlogPostMeta } from '@/types/supabase'
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js'
@@ -11,7 +12,7 @@ type ProductLocalizationRow = Database['public']['Tables']['product_localization
  * product_localizations 已按当前语种过滤，所以数组里最多一条。
  */
 type EsimProductWithProvider = EsimProduct & {
-  providers: { name: string } | null
+  providers: { name: string; website_url: string | null } | null
   product_localizations: Pick<
     ProductLocalizationRow,
     'name' | 'short_description' | 'long_description' | 'seo_title' | 'seo_description' | 'usp_bullets'
@@ -20,7 +21,7 @@ type EsimProductWithProvider = EsimProduct & {
 
 /** 产品查询统一的 select，两处列表/详情必须一致，否则详情页会少字段 */
 const PRODUCT_SELECT =
-  '*, providers(name), product_localizations(name, short_description, long_description, seo_title, seo_description, usp_bullets)'
+  '*, providers(name, website_url), product_localizations(name, short_description, long_description, seo_title, seo_description, usp_bullets)'
 
 /**
  * 把一行产品拍平成 LocalizedProduct。
@@ -37,6 +38,7 @@ function toLocalizedProduct(product: EsimProductWithProvider, locale: string): L
 
   return {
     id: product.id,
+    slug: product.slug,
     name: loc?.name || product.name,
     description: loc?.long_description || jsonbDescription,
     short_description: loc?.short_description ?? null,
@@ -50,6 +52,9 @@ function toLocalizedProduct(product: EsimProductWithProvider, locale: string): L
     data_label: product.data_label,
     image_url: product.image_url,
     affiliate_url: product.affiliate_url,
+    outbound_link_kind: getMerchantDestination(product)?.kind ?? null,
+    hotspot_supported: product.hotspot_supported,
+    last_synced_at: product.last_synced_at,
     provider_id: product.provider_id,
     provider_name: product.providers?.name ?? null,
     availability_status: product.availability_status,
@@ -85,6 +90,7 @@ export async function getProducts(options: {
   page?: number
   pageSize?: number
   country?: string
+  slugs?: string[]
 }): Promise<{ data: LocalizedProduct[]; error: string | null; total: number }> {
   const { locale, page = 1, pageSize = 20, country } = options
 
@@ -103,6 +109,9 @@ export async function getProducts(options: {
     // 按国家筛选
     if (country) {
       query = query.eq('country', country)
+    }
+    if (options.slugs?.length) {
+      query = query.in('slug', options.slugs)
     }
 
     // 分页

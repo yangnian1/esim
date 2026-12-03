@@ -4,6 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Suspense } from 'react'
 import { getPublishedPosts } from '@/lib/blog'
+import { formatPrice } from '@/lib/mock-data'
 import { getProducts, getLandingPagesForLocale } from '@/lib/supabase-services'
 import { ProductImage } from '@/components/ProductImage'
 import { MapPin } from 'lucide-react'
@@ -151,7 +152,7 @@ async function FeaturedProducts({ lng }: { lng: string }) {
               <div className="flex items-center justify-between pt-2">
                 <div>
                   <span className="text-2xl font-bold text-[#0EA5E9]">
-                    ${product.price.toFixed(2)}
+                    {formatPrice(product.price, product.currency || 'USD', lng)}
                   </span>
                 </div>
                 <Link

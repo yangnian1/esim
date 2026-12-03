@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { formatPrice } from '@/lib/mock-data'
 import { buildPageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { getProducts } from '@/lib/supabase-services'
@@ -129,19 +130,13 @@ async function ProductsList({ lng }: { lng: string }) {
                   </span>
                 </div>
               )}
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-gray-600">{t('stock')}:</span>
-                <span className={`font-medium ${(product.stock ?? 0) > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                  {product.stock}
-                </span>
-              </div>
             </div>
 
             {/* 价格和按钮 */}
             <div className="flex items-center justify-between pt-4 border-t">
               <div>
                 <span className="text-2xl font-bold text-blue-600">
-                  ${product.price.toFixed(2)}
+                  {formatPrice(product.price, product.currency || 'USD', lng)}
                 </span>
               </div>
               <Link

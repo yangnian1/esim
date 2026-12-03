@@ -2,17 +2,11 @@ import { NextRequest, NextResponse, after } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/supabase'
 import { fallbackLng, languages } from '@/i18n/settings'
+import { getMerchantDestination } from '@/lib/merchant-destination'
 
 /**
- * 联盟出站跳转：/api/go/{productId}?lng=de
- *
- * 内容页与产品卡上的 CTA 一律指向这里，而不是直接写联盟商链接，这样：
- *  - 换联盟商 / 换追踪参数只改数据库，不用回头改任何已发布的文章；
- *  - 联盟链接不出现在 HTML 里，减少被抓取和被竞品扒站的面；
- *  - robots.ts 已经 disallow /api/，出站链接天然不进抓取队列。
- *
- * 注意：调用方仍然要在 <a> 上写 rel="sponsored nofollow noopener"，
- * 这是给爬虫看的声明，跟本路由是否被抓取无关。
+ * Merchant links resolve here so both official and affiliate offers can be
+ * counted per product without adding tracking parameters to official links.
  */
 
 // 跳转结果依赖数据库当前值，不能被静态化或缓存
@@ -84,31 +78,22 @@ export async function GET(
 
   const { data, error } = await supabase
     .from('esim_products')
-    .select('affiliate_url, availability_status, affiliate_program_id')
+    .select('affiliate_url, source_url, availability_status, affiliate_program_id, providers(website_url)')
     .eq('id', productId)
     .single()
 
-  if (error || !data || data.availability_status !== 'active' || !data.affiliate_url) {
+  if (error || !data || data.availability_status !== 'active') {
     return fallback()
   }
 
-  // 防御性校验：affiliate_url 是后台手填的，挡掉 javascript: 之类的协议
-  let target: URL
-  try {
-    target = new URL(data.affiliate_url)
-  } catch {
-    console.error(`[go] 产品 ${productId} 的 affiliate_url 不是合法 URL`)
-    return fallback()
-  }
-  if (target.protocol !== 'https:' && target.protocol !== 'http:') {
-    console.error(`[go] 产品 ${productId} 的 affiliate_url 协议非法: ${target.protocol}`)
-    return fallback()
-  }
+  const destination = getMerchantDestination(data)
+  if (!destination) return fallback()
+  const target = destination.url
 
   // 可选的 sub-id 归因：不同联盟商的参数名不一样（sub_id / aff_sub / subId ...），
   // 通过环境变量指定，没配就原样跳转。值用「语种-产品」便于分语种看转化。
   const subidParam = process.env.AFFILIATE_SUBID_PARAM
-  if (subidParam) {
+  if (destination.kind === 'affiliate' && subidParam) {
     target.searchParams.set(subidParam, `${lng}-${productId}`)
   }
 
@@ -118,7 +103,7 @@ export async function GET(
   // 埋点放在 after() 里：响应已经发出去了才写库，
   // 用户不会为这次 insert 多等一个 RTT，写失败也不影响跳转。
   const userAgent = request.headers.get('user-agent')
-  if (!userAgent || !BOT_UA.test(userAgent)) {
+  if (request.method === 'GET' && (!userAgent || !BOT_UA.test(userAgent))) {
     const referrerPath = normalizeReferrer(
       request.headers.get('referer'),
       new URL(request.url).origin
@@ -127,7 +112,7 @@ export async function GET(
       try {
         const { error: insertError } = await supabase.from('affiliate_clicks').insert({
           product_id: productId,
-          affiliate_program_id: data.affiliate_program_id,
+          affiliate_program_id: destination.kind === 'affiliate' ? data.affiliate_program_id : null,
           locale: lng,
           referrer: referrerPath,
           landing_page_slug: slugFromPath(referrerPath),

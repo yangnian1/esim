@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getProductById, getProducts } from '@/lib/supabase-services'
 import { ProductImage } from '@/components/ProductImage'
+import { MerchantLink } from '@/components/MerchantLink'
 import { languages, fallbackLng } from '@/i18n/settings'
 
 // 静态翻译映射（只覆盖 i18n/settings.ts 里真正启用的语种）
@@ -15,7 +16,7 @@ const translations: Record<string, Record<string, string>> = {
     data: 'Data',
     days: 'days',
     from: 'from',
-    get_deal: 'View deal',
+    get_deal: 'View plan on the provider’s website',
     unavailable: 'Currently unavailable',
     back_to_products: 'Back to all products',
     disclosure:
@@ -30,7 +31,7 @@ const translations: Record<string, Record<string, string>> = {
     data: 'Datenvolumen',
     days: 'Tage',
     from: 'ab',
-    get_deal: 'Zum Angebot',
+    get_deal: 'Tarif beim Anbieter ansehen',
     unavailable: 'Derzeit nicht verfügbar',
     back_to_products: 'Zurück zu allen Produkten',
     disclosure:
@@ -45,7 +46,7 @@ const translations: Record<string, Record<string, string>> = {
     data: '流量',
     days: '天',
     from: '低至',
-    get_deal: '查看优惠',
+    get_deal: '前往服务商官网查看套餐',
     unavailable: '暂时不可用',
     back_to_products: '返回全部产品',
     disclosure: '推广链接：通过此链接购买，我们可能获得佣金，你的价格不会因此增加。',
@@ -121,10 +122,6 @@ export default async function ProductDetailPage({
   if (!product || product.availability_status !== 'active') {
     notFound()
   }
-
-  const canBuy = Boolean(product.affiliate_url)
-  // 出站一律走 /api/go，换联盟商时不用改这个页面
-  const goHref = `/api/go/${product.id}?lng=${lng}`
 
   // 货币取库里的 currency 列（默认 USD）。按语种做本地化格式，
   // 德语市场看到 "19,99 $" 比 "$19.99" 自然得多。
@@ -227,16 +224,14 @@ export default async function ProductDetailPage({
                 <div className="text-3xl font-bold text-blue-600">{priceLabel}</div>
               </div>
 
-              {/* 出站 CTA：rel 里的 sponsored 是给爬虫的付费链接声明，必须保留 */}
-              {canBuy ? (
-                <a
-                  href={goHref}
-                  rel="sponsored nofollow noopener"
-                  target="_blank"
+              {product.outbound_link_kind ? (
+                <MerchantLink
+                  product={product}
+                  lng={lng}
                   className="block w-full text-center bg-blue-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
                 >
                   {t('get_deal')}
-                </a>
+                </MerchantLink>
               ) : (
                 <span className="block w-full text-center bg-gray-200 text-gray-500 py-3 px-6 rounded-lg font-semibold cursor-not-allowed">
                   {t('unavailable')}
@@ -244,7 +239,7 @@ export default async function ProductDetailPage({
               )}
 
               {/* 联盟披露：欧盟/德国要求广告标识显著，必须紧邻 CTA，不能藏在页脚 */}
-              {canBuy && (
+              {product.outbound_link_kind === 'affiliate' && (
                 <p className="mt-3 text-xs text-gray-500 leading-relaxed">
                   {t('disclosure')}
                 </p>
