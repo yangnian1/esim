@@ -4,6 +4,7 @@ import "../globals.css";
 import { languages } from '../../i18n/settings'
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { analyticsHead } from "@/lib/google-analytics";
 
 // const inter = Inter({ subsets: ['latin'] })
 
@@ -34,21 +35,6 @@ export async function generateStaticParams() {
   return languages.map((lng) => ({ lng }))
 }
 
-/**
- * ⚠️ 这里以前挂着 Google Analytics（衡量 ID 硬编码），2026-08-27 摘掉了。
- *
- * 原因不是它没用，而是在德国 GA 属于需要**事先同意**的第三方 Cookie
- * （TTDSG §25），而本站既没有同意墙也没有 Datenschutzerklärung。
- * 站还没有流量，GA 那个数据流的域名还配错了，数据本来也不准 ——
- * 留着只有风险没有收益。
- *
- * 要重新接统计，两条路：
- * 1. 无 Cookie 的统计（Plausible / Umami）—— 不需要同意墙，直接加即可；
- * 2. 还想用 GA —— **必须先做同意管理**，在用户同意前不得加载脚本。
- *
- * 在那之前，搜索侧的数据看 Google Search Console（服务端数据，不种 Cookie，
- * 不需要同意），出站转化看后台 /analytics 的 affiliate_clicks。
- */
 export default async function RootLayout({
   children,
   params
@@ -63,7 +49,7 @@ export default async function RootLayout({
     <html lang={lng} dir="ltr">
       {/* Impact requires this literal tag before React's charset and viewport tags. */}
       <head suppressHydrationWarning dangerouslySetInnerHTML={{
-        __html: '<meta name="impact-site-verification" value="909e5210-51b6-4399-adf9-6ca6e3268e6d">',
+        __html: '<meta name="impact-site-verification" value="909e5210-51b6-4399-adf9-6ca6e3268e6d">' + analyticsHead,
       }} />
       <body className="antialiased font-sans">
           <Header lng={lng} />

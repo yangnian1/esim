@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { languages } from '@/i18n/settings'
 import { isImpressumConfigured } from '@/lib/legal'
+import { AnalyticsConsent } from './AnalyticsConsent'
 
 export const Footer = ({ lng }: { lng: string }) => {
   const pathname = usePathname()
@@ -40,7 +41,7 @@ export const Footer = ({ lng }: { lng: string }) => {
           填齐 lib/legal.ts 之前不渲染 —— 那时页面本身也是 404，
           给一个打不开的链接比不给更糟。
         */}
-        <div className="flex justify-center items-center gap-4 mt-4 text-sm">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
           <Link href={`/${lng}/about-us`} className="text-gray-500 hover:text-gray-800">
             Über uns
           </Link>
@@ -48,6 +49,10 @@ export const Footer = ({ lng }: { lng: string }) => {
           <Link href={`/${lng}/contact-us`} className="text-gray-500 hover:text-gray-800">
             Kontakt
           </Link>
+          <Link href={`/${lng}/datenschutz`} className="text-gray-600 hover:text-gray-900">
+            Datenschutz
+          </Link>
+          <AnalyticsConsent />
           {isImpressumConfigured() && (
             <>
               <span className="text-gray-300">|</span>
