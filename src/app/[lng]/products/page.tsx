@@ -2,9 +2,10 @@ import type { Metadata } from 'next'
 import { formatPrice } from '@/lib/mock-data'
 import { buildPageMetadata } from '@/lib/seo'
 import Link from 'next/link'
+import { productPath } from '@/lib/product-url'
 import { getProducts } from '@/lib/supabase-services'
-import { Suspense } from 'react'
 import { ProductImage } from '@/components/ProductImage'
+import { productImageAlt } from '@/lib/product-image'
 import { languages } from '@/i18n/settings'
 
 // 静态翻译映射
@@ -13,7 +14,6 @@ const translations: Record<string, Record<string, string>> = {
     products: 'eSIM Products',
     back_to_home: 'Back to Home',
     no_products: 'No products available',
-    loading: 'Loading products...',
     error: 'Failed to load products',
     validity: 'Validity',
     days: 'days',
@@ -26,7 +26,6 @@ const translations: Record<string, Record<string, string>> = {
     products: 'Sản phẩm eSIM',
     back_to_home: 'Về Trang chủ',
     no_products: 'Không có sản phẩm',
-    loading: 'Đang tải sản phẩm...',
     error: 'Không thể tải sản phẩm',
     validity: 'Hiệu lực',
     days: 'ngày',
@@ -39,7 +38,6 @@ const translations: Record<string, Record<string, string>> = {
     products: 'eSIM-Produkte',
     back_to_home: 'Zurück zur Startseite',
     no_products: 'Keine Produkte verfügbar',
-    loading: 'Produkte laden...',
     error: 'Produkte konnten nicht geladen werden',
     validity: 'Gültigkeit',
     days: 'Tage',
@@ -52,7 +50,6 @@ const translations: Record<string, Record<string, string>> = {
     products: 'eSIM 产品',
     back_to_home: '返回首页',
     no_products: '暂无产品',
-    loading: '加载中...',
     error: '加载失败',
     validity: '有效期',
     days: '天',
@@ -101,7 +98,7 @@ async function ProductsList({ lng }: { lng: string }) {
           {/* 产品图片 */}
           <ProductImage
             imageUrl={product.image_url}
-            alt={product.name}
+            alt={productImageAlt(product, lng)}
             country={product.country}
           />
 
@@ -119,7 +116,7 @@ async function ProductsList({ lng }: { lng: string }) {
               {product.country && (
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">{t('country')}:</span>
-                  <span className="font-medium">{product.country}</span>
+                  <span className="font-medium">{lng === 'de' && product.country === 'Turkey' ? 'Türkei' : product.country}</span>
                 </div>
               )}
               {product.validity_days && (
@@ -140,7 +137,7 @@ async function ProductsList({ lng }: { lng: string }) {
                 </span>
               </div>
               <Link
-                href={`/${lng}/products/${product.id}`}
+                href={productPath(lng, product)}
                 className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors text-sm font-medium"
               >
                 {t('view_details')}
@@ -151,18 +148,6 @@ async function ProductsList({ lng }: { lng: string }) {
         ))}
       </div>
     </>
-  )
-}
-
-// 加载状态组件
-function ProductsLoading({ lng }: { lng: string }) {
-  const t = (key: string) => translations[lng]?.[key] || translations['en']?.[key] || key
-
-  return (
-    <div className="text-center py-12">
-      <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-      <p className="mt-4 text-gray-600">{t('loading')}</p>
-    </div>
   )
 }
 
@@ -214,9 +199,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ lng: 
         </div>
 
         {/* 产品列表 */}
-        <Suspense fallback={<ProductsLoading lng={lng} />}>
-          <ProductsList lng={lng} />
-        </Suspense>
+        <ProductsList lng={lng} />
       </div>
     </main>
   )

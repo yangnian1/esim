@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { getProducts } from '@/lib/supabase-services'
 import { PlanComparison } from '@/components/landing/PlanComparison'
+import { TripPlanFinder, type TripPlan } from '@/components/landing/TripPlanFinder'
+import { productPath } from '@/lib/product-url'
 import type {
   CalloutSection,
   CardsSection,
@@ -69,8 +71,24 @@ async function Products({ section, lng }: { section: ProductsSection; lng: strin
     country: section.country,
   })
   const t = tableI18n(lng)
+  const showTripFinder = lng === 'de' && section.country === 'Turkey'
+  const tripPlans: TripPlan[] = showTripFinder ? products.flatMap(p => {
+    if (!(p.data_gb && p.data_gb > 0 && p.validity_days && p.validity_days > 0) ||
+        p.currency !== 'EUR' || p.price < 0 || !p.outbound_link_kind) return []
+    return [{
+      href: productPath(lng, p),
+      provider: p.provider_name ?? p.name,
+      days: p.validity_days,
+      gb: p.data_gb,
+      price: p.price,
+      confirmedHotspot: p.hotspot_supported === true,
+      checked: p.last_synced_at,
+    }]
+  }).sort((a, b) => a.price - b.price || b.gb - a.gb || b.days - a.days) : []
 
   return (
+    <>
+    {showTripFinder && <TripPlanFinder plans={tripPlans} />}
     <section id={section.anchor ?? 'tarife'} className="py-12 md:py-16 bg-white scroll-mt-20">
       <div className={WRAP}>
         {section.heading && <h2 className={H2}>{section.heading}</h2>}
@@ -98,7 +116,7 @@ async function Products({ section, lng }: { section: ProductsSection; lng: strin
                         {/* 指向产品详情页而不是列表页：那里有本地化文案、
                             联盟披露和出站按钮，是真正的转化落点 */}
                         <Link
-                          href={`/${lng}/products/${p.id}`}
+                          href={productPath(lng, p)}
                           className="font-medium text-gray-900 hover:text-purple-700 transition-colors"
                         >
                           {p.name}
@@ -125,6 +143,7 @@ async function Products({ section, lng }: { section: ProductsSection; lng: strin
         </div>
       </div>
     </section>
+    </>
   )
 }
 

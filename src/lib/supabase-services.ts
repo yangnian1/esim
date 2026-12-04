@@ -50,6 +50,7 @@ function toLocalizedProduct(product: EsimProductWithProvider, locale: string): L
     country: product.country,
     validity_days: product.validity_days,
     data_label: product.data_label,
+    data_gb: product.data_gb,
     image_url: product.image_url,
     affiliate_url: product.affiliate_url,
     outbound_link_kind: getMerchantDestination(product)?.kind ?? null,

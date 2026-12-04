@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next'
 import { languages, fallbackLng } from '@/i18n/settings'
+import { productPath } from '@/lib/product-url'
 import {
   getProducts,
   getPublishedLandingPages,
@@ -72,11 +73,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   })
   const productEntries: MetadataRoute.Sitemap = (products ?? []).flatMap((product) =>
     languages.map((lng) => ({
-      url: `${baseUrl}/${lng}/products/${product.id}`,
+      url: baseUrl + productPath(lng, product),
+      ...(product.image_url ? { images: [product.image_url] } : {}),
       lastModified: product.updated_at ? new Date(product.updated_at) : new Date(),
       changeFrequency: 'weekly' as const,
       priority: 0.8,
-      alternates: alternatesFor((l) => `/${l}/products/${product.id}`),
+      alternates: alternatesFor((l) => productPath(l, product)),
     }))
   )
 

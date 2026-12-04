@@ -71,12 +71,14 @@ export async function POST(request: NextRequest) {
 
   // 比较页里的攻略入口也由后台内容管理。
   revalidatePath('/[lng]/[slug]', 'page')
-  paths += 1
+  revalidatePath('/[lng]/products/[id]', 'page')
+  paths += 2
 
   for (const lng of languages) {
     revalidatePath(`/${lng}`)
     revalidatePath(`/${lng}/blog`)
-    paths += 2
+    revalidatePath(`/${lng}/products`)
+    paths += 3
   }
 
   // 只刷新真实存在的 locale+slug 组合，和 sitemap / generateStaticParams 保持一致

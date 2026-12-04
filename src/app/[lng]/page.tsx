@@ -1,13 +1,17 @@
 import type { Metadata } from 'next'
 import { buildPageMetadata } from '@/lib/seo'
 import Link from 'next/link'
+import { productPath } from '@/lib/product-url'
 import Image from 'next/image'
-import { Suspense } from 'react'
 import { getPublishedPosts } from '@/lib/blog'
 import { formatPrice } from '@/lib/mock-data'
 import { getProducts, getLandingPagesForLocale } from '@/lib/supabase-services'
 import { ProductImage } from '@/components/ProductImage'
+import { PriceChecked } from '@/components/PriceChecked'
+import { productImageAlt } from '@/lib/product-image'
 import { MapPin } from 'lucide-react'
+
+export const revalidate = 3600
 
 // 静态翻译映射
 const translations: Record<string, Record<string, string>> = {
@@ -22,7 +26,6 @@ const translations: Record<string, Record<string, string>> = {
     view_all_products: 'View All Products',
     view_all_articles: 'View All Articles',
     featured_products: 'Featured Products',
-    loading_products: 'Loading products...',
     no_products: 'No products available',
     validity: 'Validity',
     days: 'days',
@@ -40,7 +43,6 @@ const translations: Record<string, Record<string, string>> = {
     view_all_products: '查看所有产品',
     view_all_articles: '查看所有文章',
     featured_products: '精选产品',
-    loading_products: '加载中...',
     no_products: '暂无产品',
     validity: '有效期',
     days: '天',
@@ -58,7 +60,6 @@ const translations: Record<string, Record<string, string>> = {
     view_all_products: 'Alle Tarife ansehen',
     view_all_articles: 'Alle Ratgeber lesen',
     featured_products: 'Ausgewählte Datentarife',
-    loading_products: 'Produkte werden geladen...',
     no_products: 'Keine Produkte verfügbar',
     validity: 'Gültigkeit',
     days: 'Tage',
@@ -117,7 +118,7 @@ async function FeaturedProducts({ lng }: { lng: string }) {
             {/* 产品图片 */}
             <ProductImage
               imageUrl={product.image_url}
-              alt={product.name}
+              alt={productImageAlt(product, lng)}
               country={product.country}
             />
 
@@ -135,7 +136,7 @@ async function FeaturedProducts({ lng }: { lng: string }) {
                 {product.country && (
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-500">{t('country')}:</span>
-                    <span className="font-medium text-gray-800">{product.country}</span>
+                    <span className="font-medium text-gray-800">{lng === 'de' && product.country === 'Turkey' ? 'Türkei' : product.country}</span>
                   </div>
                 )}
                 {product.validity_days && (
@@ -154,9 +155,10 @@ async function FeaturedProducts({ lng }: { lng: string }) {
                   <span className="text-2xl font-bold text-[#0EA5E9]">
                     {formatPrice(product.price, product.currency || 'USD', lng)}
                   </span>
+                  <PriceChecked date={product.last_synced_at} lng={lng} />
                 </div>
                 <Link
-                  href={`/${lng}/products/${product.id}`}
+                  href={productPath(lng, product)}
                   className="px-5 py-2.5 bg-[#F97316] text-white rounded-lg hover:bg-orange-600 hover:shadow-md transition-all text-sm font-semibold"
                 >
                   {t('view_details')}
@@ -179,19 +181,6 @@ async function FeaturedProducts({ lng }: { lng: string }) {
     </>
   )
 }
-
-// 加载状态组件
-function ProductsLoading({ lng }: { lng: string }) {
-  const t = (key: string) => translations[lng]?.[key] || translations['en']?.[key] || key
-
-  return (
-    <div className="text-center py-12">
-      <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-4"></div>
-      <p className="text-gray-600">{t('loading_products')}</p>
-    </div>
-  )
-}
-
 
 // 逐语种的 title/description。
 // 这几个页面原来一个 metadata 都没有，全部继承根 layout 那句英文标题，
@@ -347,25 +336,49 @@ export default async function Home({ params }: { params: Promise<{ lng: string }
         </div>
       </section>
 
-      <Suspense fallback={null}>
-        <TravelGuides lng={lng} />
-      </Suspense>
+      {lng === 'de' && (
+        <section aria-labelledby="tarifwahl" className="border-b border-sky-100 bg-white py-12">
+          <div className="container mx-auto max-w-4xl px-4">
+            <h2 id="tarifwahl" className="text-2xl font-bold text-[#0C4A6E] md:text-3xl">
+              Welche eSIM passt zu deiner Türkei-Reise?
+            </h2>
+            <p className="mt-4 leading-relaxed text-slate-700">
+              Zähle zuerst die Tage, an denen du unterwegs Internet brauchst. Landest du am Samstag
+              und fliegst am nächsten Samstag abends zurück, kann ein 7-Tage-Tarif schon vor dem Rückflug auslaufen.
+              Schau danach in den Einstellungen deines Handys nach, wie viele mobile Daten du in einer typischen
+              Woche verbrauchst. Plane zusätzliches Volumen ein, wenn du deinen Laptop per Hotspot verbinden möchtest.
+            </p>
+            <p className="mt-3 leading-relaxed text-slate-700">
+              Für WhatsApp-Anrufe reicht eine Datenverbindung. Möchtest du normale Telefonnummern anrufen
+              oder auf deiner deutschen Nummer erreichbar bleiben, hilft dir unser{' '}
+              <Link href="/de/blog/esim-tuerkei-telefonieren" className="font-semibold text-sky-800 underline">Ratgeber zum Telefonieren</Link>.
+            </p>
+            <Link href="/de/esim-tuerkei#tariffinder" className="mt-5 inline-block font-semibold text-sky-800 underline underline-offset-4">
+              Tarif nach Reisedauer und Datenbedarf finden
+            </Link>
+          </div>
+        </section>
+      )}
+      <TravelGuides lng={lng} />
 
-      <Suspense fallback={null}>
-        <Destinations lng={lng} />
-      </Suspense>
+      <Destinations lng={lng} />
 
       {/* Products Section */}
       <section className="py-24">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-[#0C4A6E] mb-4">{t('featured_products')}</h2>
+            {lng === 'de' && (
+              <p className="mx-auto mb-4 max-w-2xl text-slate-700">
+                Die Redaktion von hello esims prüft die Preise auf den Anbieterseiten.
+                Bei gekennzeichneten Werbelinks können wir eine Provision erhalten.
+                {' '}<Link href="/de/about-us#redaktion" className="font-semibold text-sky-800 underline">So vergleichen wir Tarife</Link>
+              </p>
+            )}
             <div className="w-24 h-1 bg-[#F97316] mx-auto rounded-full"></div>
           </div>
 
-          <Suspense fallback={<ProductsLoading lng={lng} />}>
-            <FeaturedProducts lng={lng} />
-          </Suspense>
+          <FeaturedProducts lng={lng} />
         </div>
       </section>
 

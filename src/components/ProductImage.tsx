@@ -16,7 +16,7 @@ export function ProductImage({ imageUrl, alt, country, className = '' }: Product
   // 如果没有图片 URL 或图片加载失败，显示占位符
   if (!imageUrl || imageError) {
     return (
-      <div className={`relative h-48 bg-gradient-to-br from-blue-400 to-blue-600 ${className}`}>
+      <div className={`relative aspect-video w-full self-start bg-gradient-to-br from-blue-400 to-blue-600 ${className}`}>
         <div className="absolute inset-0 flex items-center justify-center text-white text-2xl font-bold">
           {country || 'eSIM'}
         </div>
@@ -25,13 +25,12 @@ export function ProductImage({ imageUrl, alt, country, className = '' }: Product
   }
 
   return (
-    <div className={`relative h-48 bg-gradient-to-br from-blue-400 to-blue-600 ${className}`}>
+    <div className={`relative aspect-video w-full self-start bg-stone-50 ${className}`}>
       <Image
         src={imageUrl}
         alt={alt}
         fill
-        style={{ objectFit: 'cover' }}
-        className="transition-transform duration-300 hover:scale-105"
+        style={{ objectFit: 'contain' }}
         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         onError={() => setImageError(true)}
       />

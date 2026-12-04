@@ -58,9 +58,9 @@ export const Footer = ({ lng }: { lng: string }) => {
           )}
         </div>
         <p className="text-gray-500 text-sm mt-4">
-          © {new Date().getFullYear()} hello esims. All rights reserved.
+          © {new Date().getFullYear()} hello esims. {lng === 'de' ? 'Alle Rechte vorbehalten.' : lng === 'zh' ? '保留所有权利。' : 'All rights reserved.'}
         </p>
       </div>
     </footer>
   )
-} 
+}

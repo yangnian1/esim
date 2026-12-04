@@ -54,6 +54,9 @@ export async function BlogArticle({ post, lng, tocTitle, faqTitle }: BlogArticle
     headline: post.title,
     description: post.excerpt || undefined,
     inLanguage: lng,
+    author: post.meta_data?.author_name?.trim()
+      ? { '@type': 'Person', name: post.meta_data.author_name.trim() }
+      : { '@type': 'Organization', name: 'hello esims', url: siteUrl ? `${siteUrl}/${lng}/about-us#redaktion` : undefined },
     datePublished: post.published_at || undefined,
     dateModified: post.updated_at || post.published_at || undefined,
     image: primaryImage ? [primaryImage] : undefined,
@@ -90,6 +93,7 @@ export async function BlogArticle({ post, lng, tocTitle, faqTitle }: BlogArticle
       {resolvedTemplate === 'pillar' ? (
         <PillarLayout
           post={post}
+          lng={lng}
           mdxSource={contentWithoutFaq}
           headings={headings}
           faqs={faqs}
@@ -103,7 +107,7 @@ export async function BlogArticle({ post, lng, tocTitle, faqTitle }: BlogArticle
           }
         />
       ) : (
-        <BlogLayout post={post} mdxSource={markdownSource} />
+        <BlogLayout post={post} lng={lng} mdxSource={markdownSource} />
       )}
     </>
   )

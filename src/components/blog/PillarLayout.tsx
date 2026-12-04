@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { ArticleByline } from './ArticleByline'
 import { BlogFeaturedImage } from '@/components/BlogFeaturedImage'
 import type { LocalizedBlogPost } from '@/types/supabase'
 import type { FaqItem, TocHeading } from '@/lib/markdown'
@@ -7,6 +8,7 @@ import { MdxRenderer } from '@/components/mdx/MdxRenderer'
 
 type PillarLayoutProps = {
   post: LocalizedBlogPost
+  lng: string
   mdxSource: string
   headings: TocHeading[]
   faqs: FaqItem[]
@@ -18,6 +20,7 @@ type PillarLayoutProps = {
 
 export async function PillarLayout({
   post,
+  lng,
   mdxSource,
   headings,
   faqs,
@@ -37,6 +40,7 @@ export async function PillarLayout({
           <header className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
             <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">{post.title}</h1>
             {post.excerpt && <p className="text-lg text-gray-600">{post.excerpt}</p>}
+            <ArticleByline post={post} lng={lng} />
           </header>
 
           {(() => {

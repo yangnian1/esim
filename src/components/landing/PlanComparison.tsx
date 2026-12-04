@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { productPath } from '@/lib/product-url'
 import { MerchantLink } from '@/components/MerchantLink'
 import { getProducts } from '@/lib/supabase-services'
 import type { PlanComparisonSection } from '@/types/landing'
@@ -61,7 +62,7 @@ export async function PlanComparison({ section, lng }: { section: PlanComparison
                 return (
                   <tr key={product.id} className="grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-2 border-t border-gray-200 p-4 first:border-t-0 sm:table-row sm:align-top sm:first:border-t">
                     <th scope="row" className="font-normal sm:p-4">
-                      <Link href={`/${lng}/products/${product.id}`} className="font-semibold text-gray-900 underline decoration-gray-300 underline-offset-4 hover:text-purple-800">
+                      <Link href={productPath(lng, product)} className="font-semibold text-gray-900 underline decoration-gray-300 underline-offset-4 hover:text-purple-800">
                         {provider} · {product.data_label}
                       </Link>
                       <span className="mt-1 block text-gray-600">{product.validity_days} {t.days}</span>

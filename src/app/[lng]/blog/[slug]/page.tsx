@@ -107,6 +107,7 @@ export async function generateMetadata({ params }: BlogDetailProps): Promise<Met
       description,
       url: canonical,
       publishedTime: post.published_at || undefined,
+      modifiedTime: post.updated_at || post.published_at || undefined,
       // Google 建议为落地页指定一张"代表性"图片。没有头图时退回正文第一张 ——
       // 否则分享卡片和图片搜索都拿不到任何图。
       images: (() => {

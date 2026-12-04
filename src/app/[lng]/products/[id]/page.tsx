@@ -1,8 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
+import { cache } from 'react'
+import { productPath, productSegment } from '@/lib/product-url'
 import { getProductById, getProducts } from '@/lib/supabase-services'
 import { ProductImage } from '@/components/ProductImage'
+import { PriceChecked } from '@/components/PriceChecked'
+import { productImageAlt } from '@/lib/product-image'
 import { MerchantLink } from '@/components/MerchantLink'
 import { languages, fallbackLng } from '@/i18n/settings'
 
@@ -15,7 +19,7 @@ const translations: Record<string, Record<string, string>> = {
     validity: 'Validity',
     data: 'Data',
     days: 'days',
-    from: 'from',
+    price: 'Total price',
     get_deal: 'View plan on the provider’s website',
     unavailable: 'Currently unavailable',
     back_to_products: 'Back to all products',
@@ -30,7 +34,7 @@ const translations: Record<string, Record<string, string>> = {
     validity: 'Gültigkeit',
     data: 'Datenvolumen',
     days: 'Tage',
-    from: 'ab',
+    price: 'Gesamtpreis',
     get_deal: 'Tarif beim Anbieter ansehen',
     unavailable: 'Derzeit nicht verfügbar',
     back_to_products: 'Zurück zu allen Produkten',
@@ -45,7 +49,7 @@ const translations: Record<string, Record<string, string>> = {
     validity: '有效期',
     data: '流量',
     days: '天',
-    from: '低至',
+    price: '套餐总价',
     get_deal: '前往服务商官网查看套餐',
     unavailable: '暂时不可用',
     back_to_products: '返回全部产品',
@@ -60,17 +64,25 @@ function getT(lng: string) {
   return (key: string) => translations[lng]?.[key] || translations[fallbackLng]?.[key] || key
 }
 
+// Numeric legacy URLs and earlier descriptions both resolve through the immutable ID.
+const resolveProduct = cache(async (lng: string, segment: string) => {
+  const match = /^(?:esim-(?:[a-z0-9]+-)*)?(\d+)$/.exec(segment)
+  const id = Number(match?.[1])
+  if (!Number.isSafeInteger(id) || id < 1) notFound()
+
+  const { data: product } = await getProductById(id, lng)
+  if (!product || product.availability_status !== 'active') notFound()
+  if (segment !== productSegment(lng, product)) permanentRedirect(productPath(lng, product))
+  return product
+})
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ lng: string; id: string }>
 }): Promise<Metadata> {
   const { lng, id } = await params
-  const { data: product } = await getProductById(Number(id), lng)
-
-  if (!product || product.availability_status !== 'active') {
-    return { title: 'Product Not Found' }
-  }
+  const product = await resolveProduct(lng, id)
 
   // product_localizations 里有逐语种写好的 SEO 标题/描述就直接用 ——
   // 它是人工写的、带关键词的，比拼接出来的强。没有才回退到拼接。
@@ -85,20 +97,21 @@ export async function generateMetadata({
     description,
     alternates: siteUrl
       ? {
-          canonical: `${siteUrl}/${lng}/products/${id}`,
+          canonical: siteUrl + productPath(lng, product),
           languages: {
             ...Object.fromEntries(
-              languages.map((l) => [l, `${siteUrl}/${l}/products/${id}`])
+              languages.map((l) => [l, siteUrl + productPath(l, product)])
             ),
-            'x-default': `${siteUrl}/${fallbackLng}/products/${id}`,
+            'x-default': siteUrl + productPath(fallbackLng, product),
           },
         }
       : undefined,
     openGraph: {
       title,
       description,
+      url: siteUrl ? siteUrl + productPath(lng, product) : undefined,
       type: 'website',
-      images: product.image_url ? [product.image_url] : undefined,
+      images: product.image_url ? [{ url: product.image_url, alt: productImageAlt(product, lng) }] : undefined,
     },
   }
 }
@@ -111,17 +124,7 @@ export default async function ProductDetailPage({
   const { lng, id } = await params
   const t = getT(lng)
 
-  const productId = Number(id)
-  if (!Number.isInteger(productId) || productId <= 0) {
-    notFound()
-  }
-
-  const { data: product } = await getProductById(productId, lng)
-
-  // 下架的产品不再对外可见（数据库里保留行，避免已收录页面直接消失）
-  if (!product || product.availability_status !== 'active') {
-    notFound()
-  }
+  const product = await resolveProduct(lng, id)
 
   // 货币取库里的 currency 列（默认 USD）。按语种做本地化格式，
   // 德语市场看到 "19,99 $" 比 "$19.99" 自然得多。
@@ -144,7 +147,7 @@ export default async function ProductDetailPage({
             price: product.price.toFixed(2),
             priceCurrency: product.currency || 'USD',
             availability: 'https://schema.org/InStock',
-            url: `${siteUrl}/${lng}/products/${product.id}`,
+            url: siteUrl + productPath(lng, product),
           },
         }
       : {}),
@@ -181,7 +184,7 @@ export default async function ProductDetailPage({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
             <ProductImage
               imageUrl={product.image_url}
-              alt={product.name}
+              alt={productImageAlt(product, lng)}
               country={product.country}
             />
 
@@ -192,7 +195,7 @@ export default async function ProductDetailPage({
                 {product.country && (
                   <div className="flex items-center justify-between text-sm border-b pb-2">
                     <span className="text-gray-600">{t('country')}</span>
-                    <span className="font-medium text-gray-900">{product.country}</span>
+                    <span className="font-medium text-gray-900">{lng === 'de' && product.country === 'Turkey' ? 'Türkei' : product.country}</span>
                   </div>
                 )}
                 {product.data_label && (
@@ -220,8 +223,9 @@ export default async function ProductDetailPage({
               </div>
 
               <div className="mb-6">
-                <span className="text-sm text-gray-500">{t('from')}</span>
+                <span className="text-sm text-gray-500">{t('price')}</span>
                 <div className="text-3xl font-bold text-blue-600">{priceLabel}</div>
+                <PriceChecked date={product.last_synced_at} lng={lng} />
               </div>
 
               {product.outbound_link_kind ? (
@@ -285,7 +289,10 @@ export async function generateStaticParams() {
   const products = data ?? []
 
   return languages.flatMap((lng) =>
-    products.map((product) => ({ lng, id: String(product.id) }))
+    products.flatMap((product) => [
+      { lng, id: productSegment(lng, product) },
+      { lng, id: String(product.id) },
+    ])
   )
 }
 

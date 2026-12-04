@@ -1,6 +1,3 @@
-'use client'
-
-import { useState, useEffect } from 'react'
 import Link from 'next/link'
 
 const translations: Record<string, Record<string, string>> = {
@@ -96,11 +93,11 @@ const translations: Record<string, Record<string, string>> = {
   },
   de: {
     title: 'Über uns',
-    subtitle: 'Was hello esims ist – und was nicht',
+    subtitle: 'Die Redaktion hinter dem Türkei-Vergleich',
     tagline: 'Ein unabhängiger Vergleich für Reise-eSIMs',
     description: 'hello esims ist eine Vergleichs- und Ratgeberseite für Reise-eSIMs. Wir verkaufen selbst keine eSIMs und geben keine Karten aus – wir stellen Tarife gegenüber, erklären die Einrichtung und verlinken zu den Anbietern.',
     description2: 'Wenn du über einen unserer Links buchst, erhalten wir unter Umständen eine Provision. Für dich ändert sich der Preis dadurch nicht. Solche Links sind auf der Seite als Werbelinks gekennzeichnet.',
-    guarantee: 'Unabhängiger Vergleich statt Verkaufsgespräch',
+    guarantee: 'Verantwortlich für Tarifauswahl und Ratgeber ist die Redaktion von hello esims.',
     features_title: 'Was du hier findest',
     feature_online: 'Tarifvergleich',
     feature_online_desc: 'Datenvolumen, Laufzeit und Preis der verfügbaren Tarife auf einen Blick.',
@@ -108,19 +105,19 @@ const translations: Record<string, Record<string, string>> = {
     feature_coverage_desc: 'Schritt für Schritt zur eingerichteten eSIM – für iPhone und Android.',
     feature_easy: 'Einordnung',
     feature_easy_desc: 'Wie viel Datenvolumen du wirklich brauchst und worauf du beim Tarif achten solltest.',
-    mission_title: 'Unsere Aufgabe',
-    mission_text: 'eSIM-Tarife sind schwer vergleichbar: unterschiedliche Laufzeiten, Datenmengen und Bedingungen. Wir bereiten diese Informationen so auf, dass du in wenigen Minuten entscheiden kannst – und schreiben dazu, was wir nicht sicher wissen.',
-    vision_title: 'Wie wir arbeiten',
-    vision_text: 'Wir nennen nur, was sich belegen lässt: Datenvolumen, Laufzeit, Preis und Trägernetz stammen aus den Angaben der Anbieter. Wo sich Regeln ändern können – etwa bei regulatorischen Themen – schreiben wir das dazu, statt es als feststehend darzustellen.',
+    mission_title: 'Wie wir Tarife auswählen',
+    mission_text: 'Wir vergleichen öffentlich buchbare Türkei-Tarife anhand der Angaben auf der jeweiligen Anbieterseite. Im Tariffinder muss ein Tarif zuerst die Reisedauer und das gewünschte Datenvolumen abdecken. Unter den passenden Angeboten steht der niedrigste Gesamtpreis zuerst. Bei Hotspots unterscheiden wir zwischen ausdrücklich erlaubter Freigabe und Bedingungen, die vom Gerät oder Netz abhängen.',
+    vision_title: 'Wann wir Preise prüfen',
+    vision_text: 'Bei der Aufnahme eines Tarifs und bei der redaktionellen Überarbeitung des Vergleichs prüfen wir Preis, Laufzeit und Datenvolumen auf der Anbieterseite. Die Prüfung erfolgt manuell und ohne festen Turnus. Am Tarif steht das Datum der letzten Prüfung. Den aktuellen Buchungspreis siehst du beim Anbieter.',
     why_title: 'Warum diese Seite',
     why_no_remove: 'Auf ein Land fokussiert',
     why_no_remove_desc: 'Statt oberflächlich über hundert Länder zu schreiben, gehen wir bei einem Reiseziel in die Tiefe – aktuell die Türkei.',
     why_various: 'Auf Deutsch geschrieben',
-    why_various_desc: 'Für Reisende aus dem deutschsprachigen Raum geschrieben, nicht maschinell aus dem Englischen übersetzt.',
-    why_digital: 'Preise aus der Tarifübersicht',
-    why_digital_desc: 'Preise stehen nicht im Fließtext, sondern kommen aus einer Übersicht – so veralten sie nicht unbemerkt im Artikel.',
+    why_various_desc: 'Unsere Ratgeber greifen Fragen deutschsprachiger Reisender auf, etwa wie man aus der Türkei eine deutsche Festnetznummer erreicht.',
+    why_digital: 'Was die Angaben belegen',
+    why_digital_desc: 'Die Angaben zum Netz und zur Hotspot-Nutzung stammen vom Anbieter. Für die aufgeführten Tarife liegen uns keine eigenen Geschwindigkeitsmessungen in der Türkei vor.',
     why_saving: 'Transparent finanziert',
-    why_saving_desc: 'Diese Seite finanziert sich über Provisionen aus Werbelinks. Das steht an jedem solchen Link, nicht nur im Kleingedruckten.',
+    why_saving_desc: 'Wir nehmen auch Tarife ohne Partnerschaft auf. Kann ein Link eine Provision auslösen, kennzeichnen wir ihn direkt am Angebot als Werbelink.',
     why_support: 'Kein Support für gebuchte Tarife',
     why_support_desc: 'Bei Fragen zu einem gebuchten Tarif ist der jeweilige Anbieter zuständig – wir haben keinen Zugriff auf deine Buchung.',
     values_title: 'Woran wir uns halten',
@@ -141,22 +138,8 @@ const translations: Record<string, Record<string, string>> = {
   },
 }
 
-export default function AboutUsPage({ params }: { params: Promise<{ lng: string }> }) {
-  const [lng, setLng] = useState<string>('en')
-
-  // 使用 useEffect 解析 params
-  useEffect(() => {
-    let isMounted = true
-    params.then(p => {
-      if (isMounted) {
-        setLng(p.lng)
-      }
-    })
-    return () => {
-      isMounted = false
-    }
-  }, [params])
-
+export default async function AboutUsPage({ params }: { params: Promise<{ lng: string }> }) {
+  const { lng } = await params
   const t = (key: string) => translations[lng]?.[key] || translations['en']?.[key] || key
 
   return (
@@ -233,7 +216,7 @@ export default function AboutUsPage({ params }: { params: Promise<{ lng: string 
         </section>
 
         {/* 使命和愿景 */}
-        <section className="grid md:grid-cols-2 gap-6 mb-12">
+        <section id="redaktion" className="scroll-mt-20 grid md:grid-cols-2 gap-6 mb-12">
           <div className="bg-white rounded-lg shadow-md p-8">
             <h2 className="text-2xl font-bold text-gray-900 mb-4">
               {t('mission_title')}
@@ -362,7 +345,7 @@ export default function AboutUsPage({ params }: { params: Promise<{ lng: string 
             {t('convinced_text')}
           </p>
           <Link
-            href={`/${lng}`}
+            href={`/${lng}/contact-us`}
             className="inline-block bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
           >
             {t('contact_us')}

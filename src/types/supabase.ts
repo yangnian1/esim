@@ -828,6 +828,7 @@ export interface LocalizedProduct {
   usp_bullets: string[]
   /** 流量标签，如 "10 GB" */
   data_label: string | null
+  data_gb: number | null
   price: number
   stock: number | null
   country: string | null
