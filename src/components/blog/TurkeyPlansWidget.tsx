@@ -40,8 +40,8 @@ export function TurkeyPlansWidget({ products, lng }: TurkeyPlansWidgetProps) {
             <ProductImage imageUrl={product.image_url} alt={productImageAlt(product, lng)} country={product.country} />
             <div className="p-4 flex flex-col flex-grow">
               <h4 className="text-base font-semibold text-gray-900 mb-2 line-clamp-2">{product.name}</h4>
-              {product.description && (
-                <p className="text-sm text-gray-600 mb-4 line-clamp-2">{product.description}</p>
+              {(product.short_description || product.description) && (
+                <p className="text-sm text-gray-600 mb-4 line-clamp-2">{product.short_description || product.description}</p>
               )}
               <div className="mt-auto flex items-center justify-between">
                 <div className="text-lg font-semibold text-blue-600">

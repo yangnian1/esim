@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { productPath } from '@/lib/product-url'
 import Image from 'next/image'
 import { getPublishedPosts } from '@/lib/blog'
+import { ArticleByline } from '@/components/blog/ArticleByline'
 import { formatPrice } from '@/lib/mock-data'
 import { getProducts, getLandingPagesForLocale } from '@/lib/supabase-services'
 import { ProductImage } from '@/components/ProductImage'
@@ -128,7 +129,7 @@ async function FeaturedProducts({ lng }: { lng: string }) {
               </h3>
 
               <p className="text-gray-600 text-sm mb-4 line-clamp-2">
-                {product.description}
+                {product.short_description || product.description}
               </p>
 
               {/* 产品信息 */}
@@ -289,6 +290,9 @@ async function TravelGuides({ lng }: { lng: string }) {
               >
                 <h3 className="text-lg font-semibold leading-snug text-[#0C4A6E] group-hover:underline">{post.title}</h3>
                 {post.excerpt && <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-700">{post.excerpt}</p>}
+                <div className="mt-3">
+                  <ArticleByline post={post} lng={lng} inCard />
+                </div>
               </Link>
             </li>
           ))}

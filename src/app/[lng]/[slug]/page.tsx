@@ -5,6 +5,7 @@ import { getLandingPage, getPublishedLandingPages } from '@/lib/supabase-service
 import { parseLandingContent, parseLandingFaq } from '@/types/landing'
 import { LandingSectionRenderer } from '@/components/landing/LandingSections'
 import { languages } from '@/i18n/settings'
+import { socialPreview } from '@/lib/seo'
 
 /**
  * 程序化落地页：/{lng}/{slug}，内容全部来自 landing_pages 表。
@@ -68,12 +69,12 @@ export async function generateMetadata({ params }: LandingProps): Promise<Metada
       ...(canonical ? { canonical } : {}),
       ...(languagesMap ? { languages: languagesMap } : {}),
     },
-    openGraph: {
+    ...socialPreview({
       type: 'website',
       title: page.seo_title || page.title,
       description: page.seo_description || page.intro || undefined,
       url: canonical,
-    },
+    }),
   }
 }
 

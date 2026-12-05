@@ -108,7 +108,7 @@ async function ProductsList({ lng }: { lng: string }) {
             </h3>
 
             <p className="text-gray-600 text-sm mb-4 line-clamp-2">
-              {product.description}
+              {product.short_description || product.description}
             </p>
 
             {/* 产品信息 */}

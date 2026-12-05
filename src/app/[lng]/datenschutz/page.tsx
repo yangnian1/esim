@@ -1,10 +1,16 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { socialPreview } from '@/lib/seo'
+
+const title = 'Datenschutz bei der Webanalyse | hello esims'
+const description = 'Welche Daten Google Analytics nach deiner Einwilligung verarbeitet und wie du deine Auswahl ändern kannst.'
+const canonical = 'https://www.helloesims.com/de/datenschutz'
 
 export const metadata: Metadata = {
-  title: 'Datenschutz bei der Webanalyse | hello esims',
-  description: 'Welche Daten Google Analytics nach deiner Einwilligung verarbeitet und wie du deine Auswahl ändern kannst.',
-  alternates: { canonical: 'https://www.helloesims.com/de/datenschutz' },
+  title,
+  description,
+  alternates: { canonical },
+  ...socialPreview({ type: 'website', title, description, url: canonical, locale: 'de' }),
 }
 
 export default function PrivacyPage() {

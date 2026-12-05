@@ -5,6 +5,7 @@ import { getPublishedPosts } from '@/lib/blog'
 import { Suspense } from 'react'
 import { firstBodyImage } from '@/lib/markdown'
 import { BlogCardImage } from '@/components/BlogCardImage'
+import { ArticleByline } from '@/components/blog/ArticleByline'
 import { languages } from '@/i18n/settings'
 
 // 静态翻译映射
@@ -49,22 +50,6 @@ const translations: Record<string, Record<string, string>> = {
     published_on: '发布于',
     tags: '标签',
   },
-}
-
-// 格式化日期
-function formatDate(dateString: string, locale: string): string {
-  const date = new Date(dateString)
-  const localeMap: Record<string, string> = {
-    en: 'en-US',
-    vi: 'vi-VN',
-    de: 'de-DE',
-    zh: 'zh-CN',
-  }
-  return date.toLocaleDateString(localeMap[locale] || 'en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
 }
 
 // 博客文章列表组件
@@ -139,11 +124,8 @@ async function BlogPostsList({ lng }: { lng: string }) {
               </div>
             )}
 
-            {/* 发布日期和阅读更多链接 */}
-            <div className="flex items-center justify-between pt-4 border-t mt-auto">
-              <time className="text-sm text-gray-500">
-                {post.published_at && formatDate(post.published_at, lng)}
-              </time>
+            <div className="flex flex-wrap items-baseline justify-between gap-3 pt-4 border-t mt-auto">
+              <ArticleByline post={post} lng={lng} inCard />
               <span className="text-purple-600 hover:text-purple-800 transition-colors text-sm font-medium">
                 {t('read_more')} →
               </span>

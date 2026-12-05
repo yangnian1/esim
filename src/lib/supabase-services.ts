@@ -81,6 +81,22 @@ function readPostSeo(post: BlogPost, locale: string): Record<string, string> {
 
 type BlogPost = Database['public']['Tables']['blog_posts']['Row']
 
+// Saving a draft also touches the row timestamp. With an unpublished edit,
+// the publication date is the only confirmed public date available.
+function publicRevisionDate(post: BlogPost): string | null {
+  if (!post.published_at || !post.updated_at || post.updated_at === post.created_at ||
+      Date.parse(post.updated_at) <= Date.parse(post.published_at)) return null
+
+  const draft = post.source_content as Record<string, string> | null
+  const published = post.published_content as Record<string, string> | null
+  if (!draft || !published) return null
+  const locales = new Set([...Object.keys(draft), ...Object.keys(published)])
+  for (const locale of locales) {
+    if ((draft[locale] || '') !== (published[locale] || '')) return null
+  }
+  return post.updated_at
+}
+
 // ==================== Product Services ====================
 
 /**
@@ -282,7 +298,7 @@ export async function getBlogPosts(options: {
         featured_image: post.featured_image,
         meta_data: (post.meta_data as BlogPostMeta) || null,
         created_at: post.created_at,
-        updated_at: post.updated_at,
+        updated_at: publicRevisionDate(post),
         seo_title: localizedSeo.title || null,
         seo_description: localizedSeo.description || null,
       }
@@ -378,7 +394,7 @@ export async function getBlogPostBySlug(
       featured_image: post.featured_image,
       meta_data: metaData as BlogPostMeta | null,
       created_at: post.created_at,
-      updated_at: post.updated_at,
+      updated_at: publicRevisionDate(post),
       seo_title: localizedSeo.title || null,
       seo_description: localizedSeo.description || null,
     }
@@ -428,7 +444,7 @@ export function subscribeToBlogPosts(
             featured_image: post.featured_image,
             meta_data: (post.meta_data as BlogPostMeta) || null,
             created_at: post.created_at,
-            updated_at: post.updated_at,
+            updated_at: publicRevisionDate(post),
             seo_title: localizedSeo.title || null,
             seo_description: localizedSeo.description || null,
           }

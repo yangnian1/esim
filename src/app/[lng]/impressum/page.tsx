@@ -11,8 +11,7 @@ import { languages } from '@/i18n/settings'
  * ⚠️ 数据没填齐时整页 notFound() —— 见 lib/legal.ts 里的说明：
  * 发布一份编造的 Impressum 比没有 Impressum 更糟。
  *
- * 不进 sitemap：页脚每一页都有入口，DDG 要求的「两次点击内可达」已经满足，
- * 而这类页面本来也不需要争排名。
+ * 配置完整后通过全站页脚直接访问。
  */
 export const revalidate = 3600
 
@@ -24,15 +23,15 @@ export function generateStaticParams() {
 const SEO_COPY = {
   de: {
     title: 'Impressum',
-    description: 'Anbieterkennzeichnung nach § 5 DDG und § 18 MStV.',
+    description: 'Angaben zum Betreiber von hello esims und seinen Kontaktmöglichkeiten.',
   },
   en: {
     title: 'Legal notice',
-    description: 'Provider identification pursuant to § 5 DDG and § 18 MStV.',
+    description: 'Operator and contact details for hello esims.',
   },
   zh: {
     title: '法律声明',
-    description: '依据德国 DDG §5 与 MStV §18 的运营者信息公示。',
+    description: 'hello esims 的运营者信息及联系方式。',
   },
 }
 
@@ -61,7 +60,7 @@ export default async function ImpressumPage({ params }: { params: Promise<{ lng:
   if (!isImpressumConfigured()) notFound()
 
   const d = IMPRESSUM
-  const responsible = d.contentResponsible?.trim() || d.name
+  const responsible = d.contentResponsible
 
   return (
     <main className="min-h-screen bg-gray-50">
@@ -115,15 +114,13 @@ export default async function ImpressumPage({ params }: { params: Promise<{ lng:
                   </span>
                 </Row>
               )}
-              <Row label="Inhaltlich verantwortlich">
-                {responsible}
-                <br />
-                <span className="text-gray-600">
-                  {d.street}, {d.city}
-                </span>
-                <br />
-                <span className="text-sm text-gray-500">gemäß § 18 Abs. 2 MStV</span>
-              </Row>
+              {responsible?.name.trim() && responsible.address.trim() && (
+                <Row label="Inhaltlich verantwortlich gemäß § 18 Abs. 2 MStV">
+                  {responsible.name}
+                  <br />
+                  <span className="whitespace-pre-line text-gray-600">{responsible.address}</span>
+                </Row>
+              )}
             </dl>
           </div>
 
@@ -138,13 +135,12 @@ export default async function ImpressumPage({ params }: { params: Promise<{ lng:
             </p>
           </div>
 
-          <div className="bg-white rounded-lg shadow-md p-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Streitbeilegung</h2>
-            <p className="text-gray-700 leading-relaxed">
-              Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer
-              Verbraucherschlichtungsstelle teilzunehmen.
-            </p>
-          </div>
+          {d.disputeResolution?.trim() && (
+            <div className="bg-white rounded-lg shadow-md p-8">
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">Streitbeilegung</h2>
+              <p className="text-gray-700 leading-relaxed">{d.disputeResolution}</p>
+            </div>
+          )}
         </div>
       </div>
     </main>

@@ -9,6 +9,7 @@ import { PriceChecked } from '@/components/PriceChecked'
 import { productImageAlt } from '@/lib/product-image'
 import { MerchantLink } from '@/components/MerchantLink'
 import { languages, fallbackLng } from '@/i18n/settings'
+import { socialPreview } from '@/lib/seo'
 
 // 静态翻译映射（只覆盖 i18n/settings.ts 里真正启用的语种）
 const translations: Record<string, Record<string, string>> = {
@@ -106,13 +107,12 @@ export async function generateMetadata({
           },
         }
       : undefined,
-    openGraph: {
+    ...socialPreview({
       title,
       description,
       url: siteUrl ? siteUrl + productPath(lng, product) : undefined,
       type: 'website',
-      images: product.image_url ? [{ url: product.image_url, alt: productImageAlt(product, lng) }] : undefined,
-    },
+    }, product.image_url ? { url: product.image_url, alt: productImageAlt(product, lng) } : undefined),
   }
 }
 

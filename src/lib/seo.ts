@@ -1,6 +1,32 @@
 import type { Metadata } from 'next'
 import { languages, fallbackLng } from '@/i18n/settings'
 
+/** Use the same absolute image for link previews on Open Graph and X. */
+export function socialPreview(
+  openGraph: NonNullable<Metadata['openGraph']>,
+  image?: { url: string; alt?: string },
+): Pick<Metadata, 'openGraph' | 'twitter'> {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
+  const imageUrl = image?.url && URL.canParse(image.url, siteUrl) ? new URL(image.url, siteUrl) : undefined
+  const images = []
+  if (imageUrl && ['https:', 'http:'].includes(imageUrl.protocol)) {
+    images.push({ url: imageUrl, alt: image?.alt })
+  } else if (siteUrl) {
+    images.push({
+      url: new URL('/images/hello-esims-share.png', siteUrl),
+      width: 1200,
+      height: 630,
+      type: 'image/png',
+      alt: 'hello esims',
+    })
+  }
+
+  return {
+    openGraph: { siteName: 'hello esims', ...openGraph, images },
+    twitter: { card: 'summary_large_image', images },
+  }
+}
+
 /**
  * 站内页面的 canonical / hreflang 统一入口。
  *
@@ -49,12 +75,12 @@ export function buildPageMetadata({ lng, path, copy }: PageMetadataInput): Metad
     title: text.title,
     description: text.description,
     alternates: alternates ? { ...alternates, ...(canonical ? { canonical } : {}) } : undefined,
-    openGraph: {
+    ...socialPreview({
       type: 'website',
       title: text.title,
       description: text.description,
       url: canonical,
       locale: lng,
-    },
+    }),
   }
 }
