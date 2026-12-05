@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { buildPageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { getPublishedPosts } from '@/lib/blog'
-import { Suspense } from 'react'
 import { firstBodyImage } from '@/lib/markdown'
 import { BlogCardImage } from '@/components/BlogCardImage'
 import { ArticleByline } from '@/components/blog/ArticleByline'
@@ -138,18 +137,6 @@ async function BlogPostsList({ lng }: { lng: string }) {
   )
 }
 
-// 加载状态组件
-function BlogLoading({ lng }: { lng: string }) {
-  const t = (key: string) => translations[lng]?.[key] || translations['en']?.[key] || key
-
-  return (
-    <div className="text-center py-12">
-      <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
-      <p className="mt-4 text-gray-600">{t('loading')}</p>
-    </div>
-  )
-}
-
 // 主页面组件
 
 // 逐语种的 title/description。
@@ -185,10 +172,7 @@ export default async function BlogPage({ params }: { params: Promise<{ lng: stri
   return (
     <main className="min-h-screen bg-gray-50">
       <div className="container mx-auto px-4 py-12">
-        {/* 博客文章列表 */}
-        <Suspense fallback={<BlogLoading lng={lng} />}>
-          <BlogPostsList lng={lng} />
-        </Suspense>
+        <BlogPostsList lng={lng} />
       </div>
     </main>
   )
