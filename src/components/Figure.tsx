@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { blogImageSrc } from '@/lib/blog-image'
 import { ImageLightbox } from '@/components/ImageLightbox'
 
 interface FigureProps {
@@ -40,7 +41,8 @@ function isLocalOrConfigured(src: string): boolean {
 }
 
 export function Figure({ src, alt, caption, width, height }: FigureProps) {
-  const useNextImage = isLocalOrConfigured(src)
+  const imageSrc = blogImageSrc(src)
+  const useNextImage = isLocalOrConfigured(imageSrc)
   const aspectRatio = width / height
 
   return (
@@ -62,7 +64,7 @@ export function Figure({ src, alt, caption, width, height }: FigureProps) {
         >
           {useNextImage ? (
             <Image
-              src={src}
+              src={imageSrc}
               alt={alt}
               width={width}
               height={height}

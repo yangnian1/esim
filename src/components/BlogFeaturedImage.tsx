@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
+import { blogImageSrc } from '@/lib/blog-image'
 
 interface BlogFeaturedImageProps {
   src: string
@@ -35,8 +36,9 @@ function isLocalOrConfigured(src: string): boolean {
 }
 
 export function BlogFeaturedImage({ src, alt }: BlogFeaturedImageProps) {
+  const imageSrc = blogImageSrc(src)
   const [imageError, setImageError] = useState(false)
-  const [useFallback, setUseFallback] = useState(!isLocalOrConfigured(src))
+  const [useFallback, setUseFallback] = useState(!isLocalOrConfigured(imageSrc))
 
   if (imageError) {
     return null // 图片加载失败时不显示
@@ -60,7 +62,7 @@ export function BlogFeaturedImage({ src, alt }: BlogFeaturedImageProps) {
   return (
     <div className="relative w-full h-64 md:h-96 rounded-lg overflow-hidden mb-8 bg-gray-200">
       <Image
-        src={src}
+        src={imageSrc}
         alt={alt}
         fill
         style={{ objectFit: 'cover' }}

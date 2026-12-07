@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
+import { blogImageSrc } from '@/lib/blog-image'
 
 interface BlogCardImageProps {
   src: string | null
@@ -22,7 +23,7 @@ export function BlogCardImage({ src, alt }: BlogCardImageProps) {
   return (
     <div className="relative h-48 w-full">
       <Image
-        src={src}
+        src={blogImageSrc(src)}
         alt={alt}
         fill
         style={{ objectFit: 'cover' }}
