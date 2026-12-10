@@ -5,6 +5,7 @@ import { getPublishedPostLocales } from '@/lib/supabase-services'
 import { firstBodyImage } from '@/lib/markdown'
 import { languages, fallbackLng } from '@/i18n/settings'
 import { BlogArticle } from '@/components/blog/BlogArticle'
+import { GuideComparisonTracking } from '@/components/blog/GuideComparisonTracking'
 import { socialPreview } from '@/lib/seo'
 import { getBlogDetailT } from './translations'
 
@@ -42,7 +43,11 @@ export default async function BlogDetailPage({ params }: BlogDetailProps) {
     notFound()
   }
 
-  return <BlogArticle post={post} lng={lng} tocTitle={t('toc_title')} faqTitle={t('faq_title')} />
+  return (
+    <GuideComparisonTracking slug={slug}>
+      <BlogArticle post={post} lng={lng} tocTitle={t('toc_title')} faqTitle={t('faq_title')} />
+    </GuideComparisonTracking>
+  )
 }
 
 export async function generateMetadata({ params }: BlogDetailProps): Promise<Metadata> {

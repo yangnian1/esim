@@ -32,6 +32,7 @@ export function HubCta({ href, label, children }: HubCtaProps) {
       {children && <div className="mb-4 text-gray-700">{children}</div>}
       <Link
         href={href}
+        data-comparison-cta=""
         className="group inline-flex items-center gap-2 rounded-lg bg-[#0EA5E9] px-5 py-3 font-medium text-white no-underline shadow-sm transition-colors hover:bg-[#0284C7]"
       >
         {label}

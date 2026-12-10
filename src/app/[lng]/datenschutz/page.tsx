@@ -24,7 +24,9 @@ export default function PrivacyPage() {
       <h2>Welche Daten erhält Google?</h2>
       <p>Wir verwenden Google Analytics 4, um zu erfahren, welche Seiten gelesen werden und wie Besucher durch die Website navigieren.
         Nach deiner Einwilligung erhält Google unter anderem die besuchte Webadresse, die verweisende Seite, Angaben zu Browser und Gerät
-        sowie Nutzungsereignisse. Für die Verbindung erhält Google technisch auch die IP-Adresse.
+        sowie Nutzungsereignisse. Wenn du aus einem Ratgeber zum Tarifvergleich wechselst, erfassen wir,
+        aus welchem Artikel du kommst und ob du den Vergleichsbutton oder einen Textlink angeklickt hast.
+        Für die Verbindung erhält Google technisch auch die IP-Adresse.
         Die Cookies <code>_ga</code> und <code>_ga_8ZDT0V4BXW</code> helfen, Besuche und Sitzungen zu unterscheiden.
         Die Cookie-Laufzeit ist auf 180 Tage eingestellt.</p>
       <p>Rechtsgrundlage für diese freiwillige Analyse ist deine Einwilligung nach Art. 6 Abs. 1 Buchst. a DSGVO
