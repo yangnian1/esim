@@ -3,18 +3,52 @@ import type { LocalizedProduct } from '@/types/supabase'
 import { formatPrice } from '@/lib/mock-data'
 import { ProductImage } from '@/components/ProductImage'
 import { productImageAlt } from '@/lib/product-image'
+import { PriceChecked } from '@/components/PriceChecked'
+import { getTurkeyPlans } from '@/lib/blog'
+import { productPath } from '@/lib/product-url'
 
 type TurkeyPlansWidgetProps = {
-  products: LocalizedProduct[]
   lng: string
+  slugs?: string
 }
 
-export function TurkeyPlansWidget({ products, lng }: TurkeyPlansWidgetProps) {
+export async function TurkeyPlansWidget({ lng, slugs }: TurkeyPlansWidgetProps) {
+  const selection = typeof slugs === 'string'
+    ? [...new Set(slugs.split(',').map((slug) => slug.trim()).filter(Boolean))]
+    : undefined
+  let products: LocalizedProduct[] = []
+  if (!selection || selection.length > 0) {
+    const { data } = await getTurkeyPlans(lng, selection?.length ?? 6, selection)
+    const bySlug = new Map(data.map((product) => [product.slug, product]))
+    products = selection ? selection.flatMap((slug) => bySlug.get(slug) ?? []) : data
+  }
+
   if (products.length === 0) {
     return (
       <div className="rounded-lg border border-gray-200 bg-white p-6 text-center text-sm text-gray-600">
-        {lng === 'de' ? 'Keine Tarife verfugbar' : lng === 'zh' ? '暂无套餐' : 'No plans available'}
+        {lng === 'de' ? 'Derzeit sind keine passenden Tarife verfügbar.' : lng === 'zh' ? '暂无套餐' : 'No plans available'}
       </div>
+    )
+  }
+
+  if (selection) {
+    const duration = new Intl.NumberFormat(lng, { style: 'unit', unit: 'day', unitDisplay: 'long' })
+    return (
+      <ul className="not-prose my-5 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3">
+        {products.map((product) => {
+          const data = product.data_label || (product.data_gb != null ? `${product.data_gb} GB` : '')
+          return (
+            <li key={product.id} className="rounded-lg border border-purple-200 bg-white p-4">
+              <Link href={productPath(lng, product)} className="font-semibold text-purple-800 underline underline-offset-4 hover:text-purple-950">
+                {[product.provider_name || product.name, data].filter(Boolean).join(' · ')}
+              </Link>
+              {product.validity_days != null && <p className="mt-1 text-sm text-slate-700">{duration.format(product.validity_days)}</p>}
+              <p className="mt-3 text-lg font-bold text-slate-900">{formatPrice(product.price, product.currency, lng)}</p>
+              <PriceChecked date={product.last_synced_at} lng={lng} />
+            </li>
+          )
+        })}
+      </ul>
     )
   }
 

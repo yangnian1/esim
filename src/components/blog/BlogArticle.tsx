@@ -1,8 +1,6 @@
-import { getTurkeyPlans } from '@/lib/blog'
 import { extractFaqSection, extractHeadings, firstBodyImage } from '@/lib/markdown'
 import { BlogLayout } from '@/components/blog/BlogLayout'
 import { PillarLayout } from '@/components/blog/PillarLayout'
-import { TurkeyPlansWidget } from '@/components/blog/TurkeyPlansWidget'
 import type { LocalizedBlogPost } from '@/types/supabase'
 
 // 文章正文的渲染主体。
@@ -32,15 +30,6 @@ export async function BlogArticle({ post, lng, tocTitle, faqTitle }: BlogArticle
 
   const { content: contentWithoutFaq, faqs } = extractFaqSection(markdownSource)
   const headings = extractHeadings(contentWithoutFaq)
-
-  // 正文里出现 <TurkeyPlansWidget /> 才去查产品，避免每篇文章都白打一次数据库。
-  //
-  // 这里曾经还兼容历史写法 {{...}}，2026-08-28 去掉了：那种写法在 MDX 里
-  // 本来就渲染不出组件（见 MdxRenderer 的注释），认它只会白查一次产品表。
-  // 库里已无文章使用，导入校验器（admin/lib/article-import.ts）也会直接拒绝。
-  const shouldLoadTurkeyPlans =
-    resolvedTemplate === 'pillar' && markdownSource.includes('<TurkeyPlansWidget')
-  const turkeyPlansResult = shouldLoadTurkeyPlans ? await getTurkeyPlans(lng, 6) : null
 
   // Article 结构化数据。Google 的图片文档明确写着「必须提供图片属性字段
   // 才能显示标记」—— image 是拿到富媒体结果的前提，不是可选项。
@@ -100,11 +89,6 @@ export async function BlogArticle({ post, lng, tocTitle, faqTitle }: BlogArticle
           tocTitle={tocTitle}
           faqTitle={faqTitle}
           showToc={tocEnabled}
-          widget={
-            shouldLoadTurkeyPlans && turkeyPlansResult ? (
-              <TurkeyPlansWidget products={turkeyPlansResult.data} lng={lng} />
-            ) : undefined
-          }
         />
       ) : (
         <BlogLayout post={post} lng={lng} mdxSource={markdownSource} />

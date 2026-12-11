@@ -3,6 +3,9 @@
 // 原来这里还有 vi / fr / es / ja，但 middleware 不会路由到那些语种，属于死代码。
 export const blogDetailTranslations: Record<string, Record<string, string>> = {
   en: {
+    breadcrumb: 'Breadcrumb',
+    home: 'Home',
+    blog: 'Blog',
     back_to_blog: 'Back to Blog',
     not_found: 'Article not found',
     error: 'Failed to load article',
@@ -12,6 +15,9 @@ export const blogDetailTranslations: Record<string, Record<string, string>> = {
     faq_title: 'FAQ',
   },
   de: {
+    breadcrumb: 'Brotkrumennavigation',
+    home: 'Startseite',
+    blog: 'Blog',
     back_to_blog: 'Zurück zum Blog',
     not_found: 'Artikel nicht gefunden',
     error: 'Artikel konnte nicht geladen werden',
@@ -21,6 +27,9 @@ export const blogDetailTranslations: Record<string, Record<string, string>> = {
     faq_title: 'Häufige Fragen',
   },
   zh: {
+    breadcrumb: '面包屑导航',
+    home: '首页',
+    blog: '博客',
     back_to_blog: '返回博客',
     not_found: '文章未找到',
     error: '加载失败',

@@ -31,7 +31,8 @@ export async function getPostBySlug(
 
 export async function getTurkeyPlans(
   locale: string,
-  pageSize: number = 12
+  pageSize: number = 12,
+  slugs?: string[]
 ): Promise<{ data: LocalizedProduct[]; error: string | null; total: number }> {
-  return getProducts({ locale, pageSize, country: 'Turkey' })
+  return getProducts({ locale, pageSize, country: 'Turkey', slugs })
 }

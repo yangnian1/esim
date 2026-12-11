@@ -3,18 +3,17 @@ import remarkGfm from 'remark-gfm'
 import type { ReactNode } from 'react'
 import { Figure } from '@/components/Figure'
 import { HubCta } from '@/components/mdx/HubCta'
+import { TurkeyPlansWidget } from '@/components/blog/TurkeyPlansWidget'
 import { createSlugger } from '@/lib/markdown'
 
 interface MdxRendererProps {
   source: string
   className?: string
-  components?: {
-    TurkeyPlansWidget?: ReactNode
-  }
+  turkeyPlansLocale?: string
 }
 
 // MDX 组件映射（服务端组件）
-function createMdxComponents(turkeyPlansWidget?: ReactNode) {
+function createMdxComponents(turkeyPlansLocale?: string) {
   const slugger = createSlugger()
   
   const getTextContent = (node: unknown): string => {
@@ -34,8 +33,8 @@ function createMdxComponents(turkeyPlansWidget?: ReactNode) {
     // 加反引号又会变成字面量代码块。历史内容里的 `{{TurkeyPlansWidget}}` 就是后者，
     // 结果组件从未出现过，页面上只显示一段代码文字。
     HubCta,
-    // MDX 的 components map 要的是组件而不是节点，这里把传进来的已渲染节点包一层
-    TurkeyPlansWidget: () => <>{turkeyPlansWidget ?? null}</>,
+    TurkeyPlansWidget: ({ slugs }: { slugs?: string }) =>
+      turkeyPlansLocale ? <TurkeyPlansWidget lng={turkeyPlansLocale} slugs={slugs} /> : null,
     h2: ({ children, ...props }: any) => {
       const text = getTextContent(children)
       const id = slugger(text)
@@ -63,9 +62,9 @@ function createMdxComponents(turkeyPlansWidget?: ReactNode) {
   }
 }
 
-export async function MdxRenderer({ source, className, components }: MdxRendererProps) {
+export async function MdxRenderer({ source, className, turkeyPlansLocale }: MdxRendererProps) {
   try {
-    const mdxComponents = createMdxComponents(components?.TurkeyPlansWidget)
+    const mdxComponents = createMdxComponents(turkeyPlansLocale)
 
     // ⚠️ next-mdx-remote/rsc 的 MDXRemote 要的是**原始 Markdown 字符串**，它自己负责编译。
     // 不要先用 pages router 那套 API 预编译再传进来 —— 两套不能混。

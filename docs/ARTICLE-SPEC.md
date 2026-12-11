@@ -117,7 +117,8 @@ planned_links:
 <TurkeyPlansWidget />
 ```
 
-自渲染,不用传参。只在 `template: pillar` 下生效。
+只在 `template: pillar` 的正文中生效。不传参时显示默认套餐。
+如需指定紧凑价格卡，可用 `<TurkeyPlansWidget slugs="merhaba-7-days-3gb,merhaba-7-days-5gb,ubigi-turkey-10gb-7-days" />`。卡片按所列顺序读取在售套餐、现价和核价日期。
 
 #### `<Figure />` —— 带说明的图片
 

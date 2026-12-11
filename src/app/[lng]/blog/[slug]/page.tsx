@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getPostBySlug } from '@/lib/blog'
 import { getPublishedPostLocales } from '@/lib/supabase-services'
@@ -43,8 +44,40 @@ export default async function BlogDetailPage({ params }: BlogDetailProps) {
     notFound()
   }
 
+  const crumbs = [
+    { name: t('home'), path: `/${lng}` },
+    { name: t('blog'), path: `/${lng}/blog` },
+    { name: post.title, path: `/${lng}/blog/${post.slug.replace(/^\/+/, '')}` },
+  ]
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '')
+  const breadcrumb = siteUrl && {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map(({ name, path }, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name,
+      item: siteUrl + path,
+    })),
+  }
+
   return (
     <GuideComparisonTracking slug={slug}>
+      {breadcrumb && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, '\\u003c') }} />
+      )}
+      <nav aria-label={t('breadcrumb')} className="bg-gray-50">
+        <ol className="container mx-auto flex items-center gap-2 px-4 pt-5 text-sm text-gray-600">
+          {crumbs.map(({ name, path }, index) => (
+            <li key={path} className="flex min-w-0 items-center gap-2">
+              {index > 0 && <span aria-hidden="true">/</span>}
+              {index === crumbs.length - 1
+                ? <span aria-current="page" className="truncate">{name}</span>
+                : <Link href={path} className="hover:underline">{name}</Link>}
+            </li>
+          ))}
+        </ol>
+      </nav>
       <BlogArticle post={post} lng={lng} tocTitle={t('toc_title')} faqTitle={t('faq_title')} />
     </GuideComparisonTracking>
   )

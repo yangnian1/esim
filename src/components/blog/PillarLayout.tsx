@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { ArticleByline } from './ArticleByline'
 import { BlogFeaturedImage } from '@/components/BlogFeaturedImage'
 import type { LocalizedBlogPost } from '@/types/supabase'
@@ -14,7 +13,6 @@ type PillarLayoutProps = {
   faqs: FaqItem[]
   tocTitle: string
   faqTitle: string
-  widget?: ReactNode
   showToc?: boolean
 }
 
@@ -26,7 +24,6 @@ export async function PillarLayout({
   faqs,
   tocTitle,
   faqTitle,
-  widget,
   showToc = true,
 }: PillarLayoutProps) {
   return (
@@ -73,7 +70,7 @@ export async function PillarLayout({
                 <MdxRenderer
                   source={mdxSource}
                   className="prose prose-lg max-w-none"
-                  components={widget ? { TurkeyPlansWidget: widget } : undefined}
+                  turkeyPlansLocale={lng}
                 />
               </div>
 
