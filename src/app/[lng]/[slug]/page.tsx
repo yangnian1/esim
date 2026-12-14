@@ -88,6 +88,11 @@ export default async function LandingPage({ params }: LandingProps) {
   }
 
   const content = parseLandingContent(page.content)
+  const presets = content.sections?.flatMap(section =>
+    section.type === 'cards'
+      ? section.items.flatMap(item => item.preset && item.cta?.href === '#tariffinder' ? [item.preset] : [])
+      : []
+  ) ?? []
   const faqs = parseLandingFaq(page.faq)
 
   const faqJsonLd =
@@ -158,7 +163,7 @@ export default async function LandingPage({ params }: LandingProps) {
           </div>
         </section>
 
-        <TripPlanProvider>
+        <TripPlanProvider presets={presets}>
           {content.sections?.map((section, i) => (
             <LandingSectionRenderer key={`${section.type}-${i}`} section={section} lng={lng} />
           ))}

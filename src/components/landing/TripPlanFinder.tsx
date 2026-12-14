@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { LandingLink, TripPreset } from '@/types/landing'
 
 export type TripPlan = {
@@ -18,14 +18,33 @@ const euros = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR
 const date = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeZone: 'Europe/Berlin' })
 const inputClass = 'mt-2 block w-full rounded-lg border border-gray-400 bg-white px-3 py-2.5 text-base font-normal text-gray-900'
 
-function useTripFilters() {
-  return useState({ daysInput: '7', gb: 3, budget: '', hotspot: false })
+function presetId(preset: TripPreset) {
+  return `tariffinder-${preset.days}-tage-${preset.gb}-gb${preset.hotspot === true ? '-hotspot' : ''}`
+}
+
+function useTripFilters(presets: TripPreset[]) {
+  const [filters, setFilters] = useState({ daysInput: '7', gb: 3, budget: '', hotspot: false })
+  const selectPreset = useCallback((preset: TripPreset) => {
+    setFilters(current => ({ ...current, daysInput: String(preset.days), gb: preset.gb, hotspot: preset.hotspot === true }))
+  }, [])
+
+  // A visitor can follow a link before hydration, open it in another tab or use Back.
+  useEffect(() => {
+    function readHash() {
+      const preset = presets.find(p => presetId(p) === window.location.hash.slice(1))
+      if (preset) selectPreset(preset)
+    }
+    readHash()
+    window.addEventListener('hashchange', readHash)
+    return () => window.removeEventListener('hashchange', readHash)
+  }, [presets, selectPreset])
+  return { filters, setFilters, selectPreset, presets }
 }
 
 const TripContext = createContext<ReturnType<typeof useTripFilters> | null>(null)
 
-export function TripPlanProvider({ children }: { children: ReactNode }) {
-  const filters = useTripFilters()
+export function TripPlanProvider({ children, presets }: { children: ReactNode; presets: TripPreset[] }) {
+  const filters = useTripFilters(presets)
   return <TripContext.Provider value={filters}>{children}</TripContext.Provider>
 }
 
@@ -38,29 +57,35 @@ function useTrip() {
 export function TripPresetLink({ cta, preset, className }: {
   cta: LandingLink; preset?: TripPreset; className: string
 }) {
-  const [, setFilters] = useTrip()
+  const { selectPreset } = useTrip()
+  if (!preset || cta.href !== '#tariffinder') {
+    return <Link href={cta.href} className={className}>{cta.label}</Link>
+  }
+  const hash = '#' + presetId(preset)
   return (
-    <Link href={cta.href} className={className} onNavigate={() => {
-      if (preset && cta.href === '#tariffinder') {
-        setFilters(current => ({ ...current, daysInput: String(preset.days), gb: preset.gb, hotspot: preset.hotspot === true }))
-      }
+    <a href={hash} className={className} onClick={event => {
+      // Clicking the current fragment again scrolls but doesn't emit hashchange.
+      if (window.location.hash === hash && !event.metaKey && !event.ctrlKey && !event.shiftKey) selectPreset(preset)
     }}>
       {cta.label}
-    </Link>
+    </a>
   )
 }
 
 export function TripPlanFinder({ plans }: { plans: TripPlan[] }) {
-  const [filters, setFilters] = useTrip()
+  const { filters, setFilters, presets } = useTrip()
   const { daysInput, gb, budget, hotspot } = filters
-  const volumes = [...new Set([1, 3, 5, 10, 20, 50, gb, ...plans.map(p => p.gb)])].sort((a, b) => a - b)
+  const volumes = [...new Set([1, 3, 5, 10, 20, 50, ...presets.map(p => p.gb), ...plans.map(p => p.gb)])].sort((a, b) => a - b)
   const days = Number(daysInput)
   const validDays = Number.isSafeInteger(days) && days >= 1
   const match = plans.find(p => p.days >= days && p.gb >= gb && (!hotspot || p.confirmedHotspot))
   const overBudget = match && budget !== '' && match.price > Number(budget)
 
   return (
-    <section id="tariffinder" aria-labelledby="tariffinder-title" className="scroll-mt-20 bg-purple-50 py-10 md:py-14">
+    <section id="tariffinder" aria-labelledby="tariffinder-title" className="relative scroll-mt-20 bg-purple-50 py-10 md:py-14">
+      {[...new Set(presets.map(presetId))].map(id => (
+        <span key={id} id={id} aria-hidden="true" className="absolute top-0 left-0 scroll-mt-20" />
+      ))}
       <div className="container mx-auto max-w-4xl px-4">
         <h2 id="tariffinder-title" className="text-2xl font-bold text-gray-900 md:text-3xl">Welcher Tarif passt zu deiner Türkei-Reise?</h2>
         {plans.length === 0 ? (
