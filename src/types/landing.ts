@@ -60,6 +60,7 @@ export interface StepsSection {
   heading?: string
   groups: Array<{ title: string; items: string[] }>
   footnote?: string
+  link?: LandingLink
 }
 
 /** 高亮提示块 */
@@ -128,7 +129,9 @@ export function parseLandingContent(raw: unknown): LandingContent {
             SECTION_TYPES.includes((sec as { type?: string }).type as (typeof SECTION_TYPES)[number])
         )
         .flatMap((section): LandingSection[] => {
-          if (section.type === 'richtext') return [{ ...section, link: parseLink(section.link) }]
+          if (section.type === 'richtext' || section.type === 'steps') {
+            return [{ ...section, link: parseLink(section.link) }]
+          }
           if (section.type !== 'plan-comparison') return [section]
           if (!isNonEmptyString(section.heading) || !isNonEmptyString(section.anchor) ||
               !isNonEmptyString(section.country) || !Array.isArray(section.plans)) return []

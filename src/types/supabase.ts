@@ -836,6 +836,8 @@ export interface LocalizedProduct {
   image_url: string | null
   affiliate_url: string | null
   outbound_link_kind: import('@/lib/merchant-destination').MerchantLinkKind | null
+  network_partner: string | null
+  plan_type: string | null
   hotspot_supported: boolean | null
   last_synced_at: string | null
   /** providers 表外键。展示名要 join providers.name，不要在这里存自由文本 */

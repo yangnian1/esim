@@ -41,7 +41,7 @@ const translations: Record<string, Record<string, string>> = {
   },
   de: {
     home: 'Startseite',
-    products: 'eSIM-Tarife',
+    products: 'Alle Tarife',
     blog: 'Blog',
     about: 'Über Uns',
     contact: 'Kontakt'
@@ -75,6 +75,7 @@ export function Header({ lng }: HeaderProps) {
   
   const navLinks = [
     { href: `/${lng}`, label: t('home') },
+    ...(lng === 'de' ? [{ href: '/de/esim-tuerkei', label: 'Türkei-Vergleich' }] : []),
     { href: `/${lng}/products`, label: t('products') },
     { href: `/${lng}/blog`, label: t('blog') },
     { href: `/${lng}/about-us`, label: t('about') },
@@ -143,7 +144,7 @@ export function Header({ lng }: HeaderProps) {
           </div>
           
           {/* 桌面导航 */}
-          <nav className="hidden md:flex items-center space-x-8">
+          <nav className="hidden md:flex items-center space-x-4 lg:space-x-8">
             {navLinks.map((link) => (
               <Link
                 key={link.href}

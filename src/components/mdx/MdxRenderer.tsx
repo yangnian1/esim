@@ -33,8 +33,8 @@ function createMdxComponents(turkeyPlansLocale?: string) {
     // 加反引号又会变成字面量代码块。历史内容里的 `{{TurkeyPlansWidget}}` 就是后者，
     // 结果组件从未出现过，页面上只显示一段代码文字。
     HubCta,
-    TurkeyPlansWidget: ({ slugs }: { slugs?: string }) =>
-      turkeyPlansLocale ? <TurkeyPlansWidget lng={turkeyPlansLocale} slugs={slugs} /> : null,
+    TurkeyPlansWidget: ({ slugs, compare }: { slugs?: string; compare?: string }) =>
+      turkeyPlansLocale ? <TurkeyPlansWidget lng={turkeyPlansLocale} slugs={slugs} compare={compare} /> : null,
     h2: ({ children, ...props }: any) => {
       const text = getTextContent(children)
       const id = slugger(text)

@@ -37,7 +37,7 @@ export async function PlanComparison({ section, lng }: { section: PlanComparison
     const product = data.find((p) => p.slug === plan.slug)
     return product ? [{ product, hotspotNote: plan.hotspotNote }] : []
   })
-  const dateFormat = new Intl.DateTimeFormat(lng, { dateStyle: 'medium', timeZone: 'Asia/Shanghai' })
+  const dateFormat = new Intl.DateTimeFormat(lng, { dateStyle: 'medium', timeZone: 'Europe/Berlin' })
 
   return (
     <section id={section.anchor} className="scroll-mt-20 bg-white py-10 md:py-14">

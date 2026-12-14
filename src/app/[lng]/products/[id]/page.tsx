@@ -204,6 +204,24 @@ export default async function ProductDetailPage({
                     <span className="font-medium text-gray-900">{product.data_label}</span>
                   </div>
                 )}
+                {lng === 'de' && product.network_partner && (
+                  <div className="flex justify-between gap-3 border-b pb-2 text-sm">
+                    <span className="text-gray-600">Mobilfunknetz</span>
+                    <span className="text-right font-medium text-gray-900">{product.network_partner}</span>
+                  </div>
+                )}
+                {lng === 'de' && product.plan_type === 'data' && (
+                  <div className="flex justify-between gap-3 border-b pb-2 text-sm">
+                    <span className="text-gray-600">Telefonie</span>
+                    <span className="text-right font-medium text-gray-900">Nur Daten, Anrufe über Apps</span>
+                  </div>
+                )}
+                {lng === 'de' && product.hotspot_supported != null && (
+                  <div className="flex justify-between gap-3 border-b pb-2 text-sm">
+                    <span className="text-gray-600">Hotspot</span>
+                    <span className="font-medium text-gray-900">{product.hotspot_supported ? 'Erlaubt' : 'Nicht erlaubt'}</span>
+                  </div>
+                )}
                 {product.validity_days && (
                   <div className="flex items-center justify-between text-sm border-b pb-2">
                     <span className="text-gray-600">{t('validity')}</span>
@@ -248,11 +266,20 @@ export default async function ProductDetailPage({
                   {t('disclosure')}
                 </p>
               )}
+
+              {lng === 'de' && product.country === 'Turkey' && (
+                <Link
+                  href={product.validity_days === 7 ? '/de/esim-tuerkei#vergleich-7-tage' : '/de/esim-tuerkei#tariffinder'}
+                  className="mt-4 text-center font-medium text-blue-700 underline underline-offset-4 hover:text-blue-900"
+                >
+                  {product.validity_days === 7 ? 'Türkei-Tarife für 7 Tage vergleichen' : 'Türkei-Tarife nach Reisedauer und Datenbedarf vergleichen'}
+                </Link>
+              )}
             </div>
           </div>
 
           {product.usp_bullets.length > 0 && (
-            <ul className="mb-6 space-y-2">
+            <ul className="mb-6 space-y-2 px-8">
               {product.usp_bullets.map((bullet) => (
                 <li key={bullet} className="flex items-start gap-2 text-gray-700">
                   <span aria-hidden="true" className="mt-1 text-blue-600">✓</span>

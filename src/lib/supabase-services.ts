@@ -54,6 +54,8 @@ function toLocalizedProduct(product: EsimProductWithProvider, locale: string): L
     image_url: product.image_url,
     affiliate_url: product.affiliate_url,
     outbound_link_kind: getMerchantDestination(product)?.kind ?? null,
+    network_partner: product.network_partner,
+    plan_type: product.plan_type,
     hotspot_supported: product.hotspot_supported,
     last_synced_at: product.last_synced_at,
     provider_id: product.provider_id,

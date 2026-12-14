@@ -199,6 +199,11 @@ function Steps({ section }: { section: StepsSection }) {
           ))}
         </div>
         {section.footnote && <p className="mt-6 text-sm text-gray-600">{section.footnote}</p>}
+        {section.link && (
+          <Link href={section.link.href} className="mt-5 inline-block font-medium text-purple-800 underline underline-offset-4">
+            {section.link.label}
+          </Link>
+        )}
       </div>
     </section>
   )

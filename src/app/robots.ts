@@ -19,7 +19,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: ['/', '/_next/image?'],
+        allow: ['/', '/_next/static/', '/_next/image?'],
         disallow,
       },
     ],
