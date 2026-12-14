@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { getProducts } from '@/lib/supabase-services'
 import { PlanComparison } from '@/components/landing/PlanComparison'
-import { TripPlanFinder, type TripPlan } from '@/components/landing/TripPlanFinder'
+import { TripPlanFinder, TripPresetLink, type TripPlan } from '@/components/landing/TripPlanFinder'
 import { productPath } from '@/lib/product-url'
 import type {
   CalloutSection,
@@ -45,12 +45,11 @@ function Cards({ section }: { section: CardsSection }) {
               {item.desc && <p className="text-sm text-gray-600 flex-grow">{item.desc}</p>}
               {item.note && <p className="mt-4 text-sm font-medium text-purple-700">{item.note}</p>}
               {item.cta && (
-                <Link
-                  href={item.cta.href}
+                <TripPresetLink
+                  cta={item.cta}
+                  preset={item.preset}
                   className="mt-4 inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:border-purple-400 hover:text-purple-700 transition-colors"
-                >
-                  {item.cta.label}
-                </Link>
+                />
               )}
             </article>
           ))}
@@ -67,14 +66,14 @@ function Cards({ section }: { section: CardsSection }) {
 async function Products({ section, lng }: { section: ProductsSection; lng: string }) {
   const { data: products } = await getProducts({
     locale: lng,
-    pageSize: 24,
+    pageSize: 1000,
     country: section.country,
   })
   const t = tableI18n(lng)
   const showTripFinder = lng === 'de' && section.country === 'Turkey'
   const tripPlans: TripPlan[] = showTripFinder ? products.flatMap(p => {
     if (!(p.data_gb && p.data_gb > 0 && p.validity_days && p.validity_days > 0) ||
-        p.currency !== 'EUR' || p.price < 0 || !p.outbound_link_kind) return []
+        p.currency !== 'EUR' || !Number.isFinite(p.price) || p.price <= 0 || !p.outbound_link_kind) return []
     return [{
       href: productPath(lng, p),
       provider: p.provider_name ?? p.name,

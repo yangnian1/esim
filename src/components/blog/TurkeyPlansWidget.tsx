@@ -70,7 +70,7 @@ export async function TurkeyPlansWidget({ lng, slugs, compare }: TurkeyPlansWidg
   }
 
   return (
-    <section className="rounded-2xl border border-blue-100 bg-blue-50/40 p-6">
+    <section className="not-prose rounded-2xl border border-blue-100 bg-blue-50/40 p-4 sm:p-6">
       <div className="flex items-center justify-between gap-4 mb-6">
         <div>
           <h3 className="text-lg font-semibold text-gray-900">
@@ -87,10 +87,11 @@ export async function TurkeyPlansWidget({ lng, slugs, compare }: TurkeyPlansWidg
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
         {products.map((product) => (
-          <div key={product.id} className="bg-white rounded-lg shadow-md overflow-hidden flex flex-col h-full">
+          <Link key={product.id} href={productPath(lng, product)}
+            className="flex h-full flex-col overflow-hidden rounded-lg bg-white shadow-md hover:shadow-lg focus-visible:outline-2 focus-visible:outline-blue-800">
             <ProductImage imageUrl={product.image_url} alt={productImageAlt(product, lng)} country={product.country} />
             <div className="p-4 flex flex-col flex-grow">
-              <h4 className="text-base font-semibold text-gray-900 mb-2 line-clamp-2">{product.name}</h4>
+              <h4 className="mb-2 text-base font-semibold text-blue-900 underline underline-offset-4">{product.name}</h4>
               {(product.short_description || product.description) && (
                 <p className="text-sm text-gray-600 mb-4 line-clamp-2">{product.short_description || product.description}</p>
               )}
@@ -104,8 +105,9 @@ export async function TurkeyPlansWidget({ lng, slugs, compare }: TurkeyPlansWidg
                   </span>
                 ) : null}
               </div>
+              <PriceChecked date={product.last_synced_at} lng={lng} />
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </section>

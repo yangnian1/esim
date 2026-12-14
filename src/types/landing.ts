@@ -14,6 +14,12 @@ export interface LandingLink {
   href: string
 }
 
+export interface TripPreset {
+  days: number
+  gb: number
+  hotspot?: boolean
+}
+
 /** 卡片组：用于「按行程长度推荐」这类并列内容 */
 export interface CardsSection {
   type: 'cards'
@@ -23,6 +29,7 @@ export interface CardsSection {
     desc?: string
     note?: string
     cta?: LandingLink
+    preset?: TripPreset
   }>
 }
 
@@ -129,7 +136,17 @@ export function parseLandingContent(raw: unknown): LandingContent {
             SECTION_TYPES.includes((sec as { type?: string }).type as (typeof SECTION_TYPES)[number])
         )
         .flatMap((section): LandingSection[] => {
-          if (section.type === 'richtext' || section.type === 'steps') {
+          if (section.type === 'cards') {
+            if (!Array.isArray(section.items)) return []
+            const items = section.items.filter(item => isNonEmptyString(item?.title)).map(item => {
+              const { preset } = item
+              const valid = preset && Number.isSafeInteger(preset.days) && preset.days > 0 &&
+                Number.isSafeInteger(preset.gb) && preset.gb > 0
+              return { ...item, cta: parseLink(item.cta), preset: valid ? preset : undefined }
+            })
+            return [{ ...section, items }]
+          }
+          if (section.type === 'richtext' || section.type === 'steps' || section.type === 'callout') {
             return [{ ...section, link: parseLink(section.link) }]
           }
           if (section.type !== 'plan-comparison') return [section]

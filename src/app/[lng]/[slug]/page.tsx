@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { getLandingPage, getPublishedLandingPages } from '@/lib/supabase-services'
 import { parseLandingContent, parseLandingFaq } from '@/types/landing'
 import { LandingSectionRenderer } from '@/components/landing/LandingSections'
+import { TripPlanProvider } from '@/components/landing/TripPlanFinder'
 import { languages } from '@/i18n/settings'
 import { socialPreview } from '@/lib/seo'
 
@@ -136,6 +137,12 @@ export default async function LandingPage({ params }: LandingProps) {
               </Link>
             )}
 
+            {lng === 'de' && content.sections?.some(s => s.type === 'products' && s.country === 'Turkey') && (
+              <a href="#tariffinder" className="inline-block px-4 py-3 font-semibold text-purple-800 underline underline-offset-4">
+                Tarif für meine Reise finden
+              </a>
+            )}
+
             {content.hero?.bullets && content.hero.bullets.length > 0 && (
               <ul className="mt-8 space-y-2 text-gray-700">
                 {content.hero.bullets.map((b) => (
@@ -151,9 +158,11 @@ export default async function LandingPage({ params }: LandingProps) {
           </div>
         </section>
 
-        {content.sections?.map((section, i) => (
-          <LandingSectionRenderer key={`${section.type}-${i}`} section={section} lng={lng} />
-        ))}
+        <TripPlanProvider>
+          {content.sections?.map((section, i) => (
+            <LandingSectionRenderer key={`${section.type}-${i}`} section={section} lng={lng} />
+          ))}
+        </TripPlanProvider>
 
         {faqs.length > 0 && (
           <section className="py-12 md:py-16 bg-white">

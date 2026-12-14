@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { createContext, useContext, useState, type ReactNode } from 'react'
+import type { LandingLink, TripPreset } from '@/types/landing'
 
 export type TripPlan = {
   href: string
@@ -17,11 +18,42 @@ const euros = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR
 const date = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeZone: 'Europe/Berlin' })
 const inputClass = 'mt-2 block w-full rounded-lg border border-gray-400 bg-white px-3 py-2.5 text-base font-normal text-gray-900'
 
+function useTripFilters() {
+  return useState({ daysInput: '7', gb: 3, budget: '', hotspot: false })
+}
+
+const TripContext = createContext<ReturnType<typeof useTripFilters> | null>(null)
+
+export function TripPlanProvider({ children }: { children: ReactNode }) {
+  const filters = useTripFilters()
+  return <TripContext.Provider value={filters}>{children}</TripContext.Provider>
+}
+
+function useTrip() {
+  const value = useContext(TripContext)
+  if (!value) throw new Error('TripPlanProvider is missing')
+  return value
+}
+
+export function TripPresetLink({ cta, preset, className }: {
+  cta: LandingLink; preset?: TripPreset; className: string
+}) {
+  const [, setFilters] = useTrip()
+  return (
+    <Link href={cta.href} className={className} onNavigate={() => {
+      if (preset && cta.href === '#tariffinder') {
+        setFilters(current => ({ ...current, daysInput: String(preset.days), gb: preset.gb, hotspot: preset.hotspot === true }))
+      }
+    }}>
+      {cta.label}
+    </Link>
+  )
+}
+
 export function TripPlanFinder({ plans }: { plans: TripPlan[] }) {
-  const [daysInput, setDaysInput] = useState('7')
-  const [gb, setGb] = useState(3)
-  const [budget, setBudget] = useState('')
-  const [hotspot, setHotspot] = useState(false)
+  const [filters, setFilters] = useTrip()
+  const { daysInput, gb, budget, hotspot } = filters
+  const volumes = [...new Set([1, 3, 5, 10, 20, 50, gb, ...plans.map(p => p.gb)])].sort((a, b) => a - b)
   const days = Number(daysInput)
   const validDays = Number.isSafeInteger(days) && days >= 1
   const match = plans.find(p => p.days >= days && p.gb >= gb && (!hotspot || p.confirmedHotspot))
@@ -38,22 +70,22 @@ export function TripPlanFinder({ plans }: { plans: TripPlan[] }) {
             <p className="mt-3 max-w-3xl text-gray-700">Der Finder zeigt den günstigsten passenden Tarif aus der Tabelle unten. Er vergleicht Pakete mit festem Datenvolumen und einem Gesamtpreis in Euro. Rechne bei geteilter Nutzung den Verbrauch aller Geräte zusammen. Unser <Link href="/de/blog/tuerkei-datenvolumen" className="text-purple-800 underline underline-offset-4">Ratgeber zum Datenvolumen</Link> hilft dir beim Schätzen.</p>
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               <label className="font-medium text-gray-900">Reisedauer in Tagen
-                <input type="number" inputMode="numeric" min="1" step="1" value={daysInput} onChange={e => setDaysInput(e.target.value)} className={inputClass} />
+                <input type="number" inputMode="numeric" min="1" step="1" value={daysInput} onChange={e => setFilters({ ...filters, daysInput: e.target.value })} className={inputClass} />
               </label>
               <label className="font-medium text-gray-900">Daten für die gesamte Reise
-                <select value={gb} onChange={e => setGb(Number(e.target.value))} className={inputClass}>
-                  {[1, 3, 5, 10, 20, 50].map(g => <option key={g} value={g}>Mindestens {g} GB</option>)}
+                <select value={gb} onChange={e => setFilters({ ...filters, gb: Number(e.target.value) })} className={inputClass}>
+                  {volumes.map(g => <option key={g} value={g}>Mindestens {g} GB</option>)}
                 </select>
               </label>
               <label className="font-medium text-gray-900">Budget für die Reise
-                <select value={budget} onChange={e => setBudget(e.target.value)} className={inputClass}>
+                <select value={budget} onChange={e => setFilters({ ...filters, budget: e.target.value })} className={inputClass}>
                   <option value="">Beliebig</option>
                   {[5, 10, 15, 20, 30].map(b => <option key={b} value={b}>Bis {b} €</option>)}
                 </select>
               </label>
             </div>
             <label className="mt-4 flex w-fit items-start gap-2 text-gray-800">
-              <input type="checkbox" checked={hotspot} onChange={e => setHotspot(e.target.checked)} className="mt-1 h-4 w-4 accent-purple-700" />
+              <input type="checkbox" checked={hotspot} onChange={e => setFilters({ ...filters, hotspot: e.target.checked })} className="mt-1 h-4 w-4 accent-purple-700" />
               Nur Tarife mit vom Anbieter ausdrücklich erlaubtem Hotspot anzeigen
             </label>
             <div role="status" aria-atomic="true" className="mt-5 rounded-xl border border-purple-200 bg-white p-5 text-gray-800">

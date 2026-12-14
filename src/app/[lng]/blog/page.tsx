@@ -144,8 +144,8 @@ async function BlogPostsList({ lng }: { lng: string }) {
 // 12 个 URL 共用一个 title —— 对多语种站是致命的。
 const SEO_COPY = {
   de: {
-    title: 'eSIM Ratgeber für Reisende',
-    description: 'Anleitungen und Tipps rund um eSIM: Aktivierung, Tarifwahl und Reiseziele.',
+    title: 'eSIM-Anleitungen für die Türkei – Einrichtung und Telefonie',
+    description: 'So richtest du deine eSIM ein, schätzt den Datenbedarf und telefonierst nach Deutschland. Dazu findest du Tipps für die Ankunft in Istanbul und Antalya.',
   },
   en: {
     title: 'eSIM Guides for Travellers',
@@ -172,6 +172,20 @@ export default async function BlogPage({ params }: { params: Promise<{ lng: stri
   return (
     <main className="min-h-screen bg-gray-50">
       <div className="container mx-auto px-4 py-12">
+        <header className="mb-8 max-w-3xl">
+          <h1 className="text-3xl font-bold text-gray-900 md:text-4xl">
+            {lng === 'de' ? 'eSIM-Anleitungen für die Türkei' : translations[lng]?.blog || translations.en.blog}
+          </h1>
+          {lng === 'de' && (
+            <p className="mt-3 leading-7 text-gray-700">
+              Hier findest du Hilfe bei der Einrichtung, beim Telefonieren und bei der Ankunft am Flughafen.
+              Du kennst deinen Datenbedarf schon?{' '}
+              <Link href="/de/esim-tuerkei#tariffinder" className="font-semibold text-purple-800 underline underline-offset-4">
+                Tarife nach Reisedauer und Budget vergleichen
+              </Link>
+            </p>
+          )}
+        </header>
         <BlogPostsList lng={lng} />
       </div>
     </main>

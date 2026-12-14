@@ -66,6 +66,9 @@ export async function PlanComparison({ section, lng }: { section: PlanComparison
                         {provider} · {product.data_label}
                       </Link>
                       <span className="mt-1 block text-gray-600">{product.validity_days} {t.days}</span>
+                      {lng === 'de' && product.network_partner && (
+                        <span className="mt-1 hidden text-gray-600 sm:block">Netz · {product.network_partner}</span>
+                      )}
                     </th>
                     <td className="text-right sm:p-4 sm:text-left">
                       <strong className="whitespace-nowrap text-base text-gray-900">
@@ -77,6 +80,9 @@ export async function PlanComparison({ section, lng }: { section: PlanComparison
                     </td>
                     <td className="col-span-2 text-gray-700 sm:p-4">
                       <span className="font-medium sm:hidden">{t.hotspot} · </span>{hotspot}
+                      {lng === 'de' && product.network_partner && (
+                        <span className="mt-1 block sm:hidden">Netz · {product.network_partner}</span>
+                      )}
                     </td>
                     <td className="col-span-2 sm:p-4">
                       <MerchantLink product={product} lng={lng} className="inline-block py-1 font-semibold text-purple-800 underline underline-offset-4 hover:text-purple-950">
