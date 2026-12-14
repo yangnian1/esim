@@ -7,6 +7,8 @@ import { PriceChecked } from '@/components/PriceChecked'
 import { getTurkeyPlans } from '@/lib/blog'
 import { productPath } from '@/lib/product-url'
 import { TelekomCostComparison } from './TelekomCostComparison'
+import { VodafoneCostComparison } from './VodafoneCostComparison'
+import { VodafoneRates } from './VodafoneRates'
 
 type TurkeyPlansWidgetProps = {
   lng: string
@@ -15,15 +17,17 @@ type TurkeyPlansWidgetProps = {
 }
 
 export async function TurkeyPlansWidget({ lng, slugs, compare }: TurkeyPlansWidgetProps) {
-  if (compare === 'telekom-basic' && lng === 'de') {
+  if (compare === 'vodafone-rates' && lng === 'de') return <VodafoneRates />
+  if ((compare === 'telekom-basic' || compare === 'vodafone') && lng === 'de') {
     const { data } = await getTurkeyPlans(lng, 1, ['merhaba-7-days-5gb'])
     const plan = data[0]
     if (plan?.currency !== 'EUR' || plan.data_gb !== 5 || plan.validity_days !== 7 ||
         !Number.isFinite(plan.price) || plan.price <= 0 || !plan.last_synced_at) {
       return <p>Der Preis für 5 GB ist gerade nicht verfügbar. <Link href="/de/esim-tuerkei#vergleich-7-tage">Andere Wochentarife prüfen</Link></p>
     }
+    const Comparison = compare === 'vodafone' ? VodafoneCostComparison : TelekomCostComparison
     return (
-      <TelekomCostComparison
+      <Comparison
         dataCents={Math.round(plan.price * 100)}
         dataHref={productPath(lng, plan)}
         checked={plan.last_synced_at}

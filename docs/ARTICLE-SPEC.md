@@ -121,6 +121,8 @@ planned_links:
 如需指定紧凑价格卡，可用 `<TurkeyPlansWidget slugs="merhaba-7-days-3gb,merhaba-7-days-5gb,ubigi-turkey-10gb-7-days" />`。卡片按所列顺序读取在售套餐、现价和核价日期。
 德语 Telekom 漫游攻略用 `<TurkeyPlansWidget compare="telekom-basic" />` 比较 5 GB 加通话的费用。Airalo 价格来自在售套餐。Telekom 的分钟费率、套餐价和包含分钟数在 `TelekomCostComparison.tsx` 中维护，调整时同步核对正文和来源。
 
+德语 Vodafone 攻略用 `<TurkeyPlansWidget compare="vodafone-rates" />` 显示资费，用 `<TurkeyPlansWidget compare="vodafone" />` 比较合约、CallYa 与 7 天 5 GB 在售 eSIM。更新 `src/lib/vodafone-roaming.ts` 前核对 Vodafone InfoDok 4607、397 和 Flat Flex 条款，同时检查正文的生效时间、分区和示例。
+
 #### `<Figure />` —— 带说明的图片
 
 ```mdx
