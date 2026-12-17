@@ -123,6 +123,8 @@ planned_links:
 
 德语 Vodafone 攻略用 `<TurkeyPlansWidget compare="vodafone-rates" />` 显示资费，用 `<TurkeyPlansWidget compare="vodafone" />` 比较合约、CallYa 与 7 天 5 GB 在售 eSIM。更新 `src/lib/vodafone-roaming.ts` 前核对 Vodafone InfoDok 4607、397 和 Flat Flex 条款，同时检查正文的生效时间、分区和示例。
 
+德语 O₂ 攻略用 `<TurkeyPlansWidget compare="o2-data" />` 比较单个合约包、预付费包和站内在售旅行 eSIM，用 `<TurkeyPlansWidget compare="o2-calls" />` 计算单次通话。更新 `src/lib/o2-roaming.ts` 前核对 O₂ 合约、预付费价目表的第 3 区单价和计费单位，并同步核对正文、配图及测试。
+
 #### `<Figure />` —— 带说明的图片
 
 ```mdx
