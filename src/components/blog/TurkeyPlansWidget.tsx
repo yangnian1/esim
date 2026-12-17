@@ -10,6 +10,7 @@ import { TelekomCostComparison } from './TelekomCostComparison'
 import { VodafoneCostComparison } from './VodafoneCostComparison'
 import { VodafoneRates } from './VodafoneRates'
 import { O2CallComparison, O2DataComparison } from './O2Roaming'
+import { TurkeyRoamingComparison } from './TurkeyRoamingComparison'
 
 type TurkeyPlansWidgetProps = {
   lng: string
@@ -19,7 +20,7 @@ type TurkeyPlansWidgetProps = {
 
 export async function TurkeyPlansWidget({ lng, slugs, compare }: TurkeyPlansWidgetProps) {
   if (compare === 'o2-calls' && lng === 'de') return <O2CallComparison />
-  if (compare === 'o2-data' && lng === 'de') {
+  if ((compare === 'o2-data' || compare === 'roaming-comparison') && lng === 'de') {
     const { data } = await getTurkeyPlans(lng, 1000)
     const offers = data.flatMap(p => {
       if (!p.provider_name || !p.outbound_link_kind || !p.last_synced_at || p.plan_type !== 'data' ||
@@ -30,7 +31,9 @@ export async function TurkeyPlansWidget({ lng, slugs, compare }: TurkeyPlansWidg
         href: productPath(lng, p), checked: p.last_synced_at,
       }]
     })
-    return <O2DataComparison offers={offers} />
+    return compare === 'roaming-comparison'
+      ? <TurkeyRoamingComparison offers={offers} />
+      : <O2DataComparison offers={offers} />
   }
   if (compare === 'vodafone-rates' && lng === 'de') return <VodafoneRates />
   if ((compare === 'telekom-basic' || compare === 'vodafone') && lng === 'de') {

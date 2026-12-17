@@ -3,12 +3,9 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { PriceChecked } from '@/components/PriceChecked'
+import { telekom } from '@/lib/roaming-comparison'
 
-// Deutsche Telekom, Privatkunden-Preisliste, Abschnitte 2.1 und 6.1.
-// https://www.telekom.de/agb/downloads/55455.pdf
-const minuteCents = 29
-const bundleCents = 1495
-const includedMinutes = 200
+const { minuteCents, bundleCents, includedMinutes } = telekom
 const euros = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' })
 const price = (cents: number) => euros.format(cents / 100)
 
