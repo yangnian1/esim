@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="600" viewBox="0 0 900 600">
+  <title>Istanbul am Bosporus</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#a8dded"/><stop offset=".5" stop-color="#fff0cd"/><stop offset="1" stop-color="#ffbe85"/>
+    </linearGradient>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#69c8c7"/><stop offset="1" stop-color="#03849c"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffb34d"/><stop offset="1" stop-color="#ff7455"/>
+    </linearGradient>
+    <pattern id="windows" width="12" height="15" patternUnits="userSpaceOnUse">
+      <path d="M2 11V5a3 3 0 0 1 6 0v6" fill="#245572"/>
+    </pattern>
+    <pattern id="town" width="116" height="80" patternUnits="userSpaceOnUse">
+      <path fill="#ffd89e" d="M0 0h116v80H0z"/>
+      <path fill="#ed8657" d="M9 0h22v80H9zM70 0h31v80H70z"/>
+      <path fill="#ffeacd" d="M31 0h25v80H31z"/>
+      <path fill="url(#windows)" d="M0 0h116v80H0z"/>
+    </pattern>
+    <g id="spire">
+      <path fill="#43889b" d="M0 0l6 41 2 120H-8l2-120z"/>
+      <path fill="#ffd7a8" d="M-6 41h5v118h-7z"/>
+      <path fill="#24627b" d="M-10 67h20l-4 7H-6zM-11 94h22l-4 7H-7z"/>
+    </g>
+    <g id="tree">
+      <path d="M0 0v-15" stroke="#143e55" stroke-width="4"/>
+      <path d="M0-72C-6-65-20-5 0-8 20-5 7-65 0-72" fill="#075364"/>
+      <path d="M0-72Q-14-30-6-12L0-38" fill="#148375"/>
+    </g>
+    <g id="gull" fill="#133f59">
+      <path d="M0 0Q17-6 28 3 36-9 55-11Q36-3 29 12 19 2 0 0"/>
+    </g>
+    <g id="house">
+      <path fill="currentColor" d="M0 0h58v72H0z"/>
+      <path d="M36 0h22v72H36z" fill="#0d415a" opacity=".24"/>
+      <path fill="#c1543e" d="M-4 1 8-10h40L62 1"/>
+      <path d="M-3 2h64M1 35h56" stroke="#fff1ca" stroke-width="3"/>
+      <path fill="url(#windows)" d="M2 9h28v20H2zM40 9h13v20H40zM2 42h52v19H2z"/>
+    </g>
+  </defs>
+
+  <path fill="url(#sky)" d="M0 0h900v451H0z"/>
+  <circle cx="565" cy="211" r="127" fill="url(#sun)"/>
+  <path fill="#fffcf0" opacity=".85" d="M62 196q40-7 48-16 18-14 47-4 48-64 101-10 35-7 53 22l85 8ZM620 154l77-10q11-12 32-10 43-58 86-11 27-5 41 16l44 5v10ZM265 226l90-6q38-26 58 1l56 5ZM555 248l125-9 92 9Z"/>
+  <use xlink:href="#gull" transform="translate(362 124) rotate(-10)"/>
+  <use xlink:href="#gull" transform="translate(328 96) scale(.58)"/>
+  <use xlink:href="#gull" transform="translate(432 151) rotate(16) scale(.6)"/>
+  <use xlink:href="#gull" transform="translate(658 193) rotate(-16) scale(.6)"/>
+
+  <!-- The opposite shore and the domes of the old city. -->
+  <path d="M0 300Q120 262 216 325T435 345Q484 337 546 292T731 285L900 240V448H0" fill="#8fbdc5"/>
+  <path fill="#5c9fae" d="M0 362Q178 311 310 370T531 341L541 324H558V314H580V300H595V282H606V305H624V300H638V331H695L900 280V450H0"/>
+  <g transform="translate(342 344)">
+    <use xlink:href="#spire" x="-94" y="-118"/>
+    <use xlink:href="#spire" x="94" y="-118"/>
+    <use xlink:href="#spire" x="-72" y="-154"/>
+    <use xlink:href="#spire" x="72" y="-154"/>
+    <path fill="#ffd9a4" d="M-78 20H78V87H-78ZM-49-20h98v53h-98z"/>
+    <path fill="#43879a" d="M-50-18a50 47 0 0 1 100 0ZM-83 20a35 33 0 0 1 70 0ZM13 20a35 33 0 0 1 70 0Z"/>
+    <path fill="#23617b" d="M0-65q32 9 28 47h22Q46-62 0-65M-41 20a41 39 0 0 1 82 0Z"/>
+    <path d="M-54-18H54M0-65V-77M-87 20H87" fill="none" stroke="#22607b" stroke-width="4"/>
+    <circle cy="-79" r="4" fill="#ed835a"/>
+    <path d="M-74 29H74V74H-74Z" fill="url(#windows)"/>
+  </g>
+  <path fill="#34788c" d="M0 393Q111 335 192 370T373 390T575 406L900 295V448H0"/>
+  <path fill="url(#town)" d="M0 406H72V385H110V398H183V383H207V399H247V407H310V398H370V418H406V401H430V408H450V418H497V392H534V380H565V352H610V350H645V304H682V285H732V302H781V276H807V252H853V233H900V450H0Z"/>
+
+  <!-- Galata Tower. -->
+  <g transform="translate(735 196)">
+    <path fill="#ffe1ad" d="M-35-10H35L39 147H-39Z"/>
+    <path fill="#e59a62" d="M2 0H35L39 147H8Z"/>
+    <path fill="url(#windows)" d="M-29 31H29V65H-29ZM-30 89H30V115H-30Z"/>
+    <path d="M-46-5H46L34 19H-34Z" fill="#945048"/>
+    <path d="M-50-10H50V-1H-50Z" fill="#153e56"/>
+    <path d="M-37-40H37V-10H-37Z" fill="#ffdfab"/>
+    <path fill="url(#windows)" d="M-34-33H34V-15H-34Z"/>
+    <path fill="#164961" d="M-45-39 0-115 45-39Z"/>
+    <path fill="#277d8e" d="M-45-39 0-115-10-39Z"/>
+    <path stroke="#133a51" stroke-width="4" d="M0-105V-130M-40-12H40"/>
+    <circle cy="-130" r="4" fill="#e96741"/>
+  </g>
+  <path fill="#15546a" d="M525 402Q621 322 726 312T900 268V451H525Z"/>
+  <use xlink:href="#tree" x="660" y="345"/>
+  <use xlink:href="#tree" x="677" y="360"/>
+  <use xlink:href="#tree" x="805" y="308"/>
+  <use xlink:href="#tree" x="824" y="331"/>
+  <use xlink:href="#house" x="610" y="351" color="#ffb568"/>
+  <use xlink:href="#house" x="697" y="332" color="#f49353"/>
+  <use xlink:href="#house" x="752" y="309" color="#ffe4b7"/>
+  <use xlink:href="#house" x="835" y="285" color="#f48752"/>
+  <use xlink:href="#house" x="795" y="363" color="#f5c487"/>
+  <use xlink:href="#house" x="735" y="379" color="#ffb466"/>
+  <use xlink:href="#house" x="678" y="390" color="#ffebc8"/>
+  <use xlink:href="#house" x="853" y="355" color="#ec7852"/>
+  <use xlink:href="#house" x="558" y="396" color="#ffdab0"/>
+  <use xlink:href="#tree" x="637" y="448"/>
+  <use xlink:href="#tree" x="655" y="449"/>
+  <path d="M0 440Q66 417 146 437T286 436L362 441H660L900 419V460H0Z" fill="#0d5065"/>
+
+  <!-- Bosphorus ferry and the evening light on the water. -->
+  <path d="M0 446H900V600H0Z" fill="url(#sea)"/>
+  <path fill="#fff2bb" d="M439 446H675L567 455H486ZM455 464H621L496 468ZM511 479H688L591 483ZM447 507H607L482 512ZM465 536H642L553 540ZM497 569H611L522 573Z"/>
+  <path d="M0 458H260L145 465H0ZM695 446H900V486L848 483 866 475 729 474 806 466H701L748 455ZM623 517H807L687 523ZM200 555H450L341 563ZM700 578H900V593Z" fill="#00647b" opacity=".6"/>
+  <path d="M101 479H220M682 488H721M786 503H873M611 550H746M251 581H337M159 535H279M806 567H931M463 597H558" fill="none" stroke="#9fe5da" stroke-width="4" stroke-linecap="round"/>
+  <g transform="translate(207 413)">
+    <path d="M82 71V-28M85-27L289 72M83-23L8 72" stroke="#163e52" stroke-width="2" fill="none"/>
+    <path d="M82-28l-29 5 29 10Z" fill="#ec5439"/>
+    <path d="M178 25V-10H202V25Z" fill="#ff983c"/>
+    <path d="M176-10H204V-3H176ZM180 2H201V7H180Z" fill="#12344a"/>
+    <path d="M48 67V34H77V15H134V31H259V65H284V83H24V67Z" fill="#fff6d9"/>
+    <path d="M38 33H269M70 14H142M16 65H290" stroke="#c25237" stroke-width="5"/>
+    <path d="M82 22H130M56 49H252M34 77H277" stroke="#184961" stroke-width="11" stroke-dasharray="11 5"/>
+    <path d="M-17 72Q16 86 96 86H316L286 108H9Z" fill="#0d3549"/>
+    <path d="M0 100H298L288 109H10Z" fill="#ec6745"/>
+    <path d="M-44 111Q-7 101 20 106T118 110H279Q341 102 403 110L316 119H62Z" fill="#ddf7e9"/>
+    <path d="M7 128H302L82 138Z" fill="#075971" opacity=".65"/>
+    <g fill="none" stroke="#ff7245" stroke-width="5">
+      <circle cx="81" cy="64" r="8"/><circle cx="216" cy="64" r="8"/>
+    </g>
+  </g>
+</svg>
