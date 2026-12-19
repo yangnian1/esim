@@ -1,7 +1,5 @@
-'use client'
-
-import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { fallbackLng } from '@/i18n/settings'
 
 /**
  * ⚠️ 这个邮箱必须真的能收信。
@@ -34,20 +32,20 @@ const translations: Record<string, Record<string, string>> = {
   },
   de: {
     title: 'Kontakt',
-    subtitle: 'Fragen zu dieser Seite, zu einem Artikel – oder ein Fehler, der dir aufgefallen ist.',
+    subtitle: 'Hast du eine Frage zu unserem Tarifvergleich oder zu einem Ratgeber?',
     description:
-      'hello esims ist eine Vergleichsseite. Wir verkaufen keine eSIMs und haben keinen Zugriff auf Buchungen – bei Fragen zu einem bereits gekauften Tarif ist der Anbieter die richtige Adresse.',
+      'Schreib der Redaktion von hello esims. Wir vergleichen Reise-eSIMs und erklären, wie du sie einrichtest. Du buchst direkt beim Anbieter. Auf deine Bestellung haben wir keinen Zugriff.',
     email_label: 'E-Mail',
     email_note: 'Wir antworten in der Regel innerhalb weniger Werktage.',
-    provider_label: 'Tarif schon gekauft?',
+    provider_label: 'Schon gebucht?',
     provider_desc:
-      'Aktivierung, Abrechnung, Erstattungen und Verbindungsprobleme klärt der Anbieter, bei dem du gebucht hast – dessen Support hat deine Bestellung, wir nicht.',
+      'Deine eSIM lässt sich nicht aktivieren oder hat kein Netz? Wende dich direkt an deinen Anbieter. Er hilft dir auch bei Fragen zu Rechnungen und Erstattungen.',
     correction_label: 'Fehler gefunden?',
     correction_desc:
-      'Preise und Regeln ändern sich. Wenn etwas auf dieser Seite veraltet oder falsch ist, schreib uns mit der Seitenadresse – wir korrigieren den Artikel und schreiben dazu, was sich geändert hat.',
-    disclosure_title: 'Wie sich diese Seite finanziert',
+      'Stimmt ein Preis nicht mehr oder fehlt ein wichtiger Hinweis? Schick uns den Link zur Seite und beschreibe kurz, was dir aufgefallen ist.',
+    disclosure_title: 'Wie finanziert sich hello esims?',
     disclosure_text:
-      'Wir kennzeichnen Links, über die wir bei einer Buchung eine Provision erhalten können. Für dich bleibt der Preis gleich. Wir verlinken auch ohne Provision auf die Websites der Anbieter.',
+      'Wenn du über einen gekennzeichneten Werbelink buchst, können wir eine Provision erhalten. Dein Preis bleibt gleich. Wir verlinken auch auf Anbieter, von denen wir keine Provision erhalten.',
     back_to_home: 'Zurück zur Startseite',
   },
   zh: {
@@ -68,40 +66,27 @@ const translations: Record<string, Record<string, string>> = {
   },
 }
 
-export default function ContactUsPage({ params }: { params: Promise<{ lng: string }> }) {
-  const [lng, setLng] = useState<string>('en')
-
-  useEffect(() => {
-    let isMounted = true
-    params.then(p => {
-      if (isMounted) {
-        setLng(p.lng)
-      }
-    })
-    return () => {
-      isMounted = false
-    }
-  }, [params])
-
-  const t = (key: string) => translations[lng]?.[key] || translations['en']?.[key] || key
+export default async function ContactUsPage({ params }: { params: Promise<{ lng: string }> }) {
+  const { lng } = await params
+  const t = translations[lng] ?? translations[fallbackLng]
 
   return (
-    <main className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50">
       <div className="container mx-auto px-4 py-12">
         <div className="mb-8">
           <Link
             href={`/${lng}`}
             className="inline-flex items-center text-blue-600 hover:text-blue-800 transition-colors text-sm"
           >
-            ← {t('back_to_home')}
+            ← {t.back_to_home}
           </Link>
         </div>
 
         <div className="max-w-4xl mx-auto">
           <div className="bg-white rounded-lg shadow-md p-8 mb-8">
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">{t('title')}</h1>
-            <p className="text-xl text-gray-700 mb-6">{t('subtitle')}</p>
-            <p className="text-gray-600 leading-relaxed">{t('description')}</p>
+            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">{t.title}</h1>
+            <p className="text-xl text-gray-700 mb-6">{t.subtitle}</p>
+            <p className="text-gray-600 leading-relaxed">{t.description}</p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-6 mb-8">
@@ -112,14 +97,14 @@ export default function ContactUsPage({ params }: { params: Promise<{ lng: strin
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2 text-center">{t('email_label')}</h3>
+              <h2 className="text-xl font-semibold text-gray-900 mb-2 text-center">{t.email_label}</h2>
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
                 className="text-blue-600 hover:text-blue-800 text-center block break-all"
               >
                 {CONTACT_EMAIL}
               </a>
-              <p className="text-gray-500 text-sm text-center mt-2">{t('email_note')}</p>
+              <p className="text-gray-600 text-sm text-center mt-2">{t.email_note}</p>
             </div>
 
             {/* 已购套餐 —— 明确把售后指回供应商 */}
@@ -129,8 +114,8 @@ export default function ContactUsPage({ params }: { params: Promise<{ lng: strin
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2 text-center">{t('provider_label')}</h3>
-              <p className="text-gray-600 text-sm text-center">{t('provider_desc')}</p>
+              <h2 className="text-xl font-semibold text-gray-900 mb-2 text-center">{t.provider_label}</h2>
+              <p className="text-gray-600 text-sm text-center">{t.provider_desc}</p>
             </div>
 
             {/* 纠错 */}
@@ -140,18 +125,18 @@ export default function ContactUsPage({ params }: { params: Promise<{ lng: strin
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                 </svg>
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2 text-center">{t('correction_label')}</h3>
-              <p className="text-gray-600 text-sm text-center">{t('correction_desc')}</p>
+              <h2 className="text-xl font-semibold text-gray-900 mb-2 text-center">{t.correction_label}</h2>
+              <p className="text-gray-600 text-sm text-center">{t.correction_desc}</p>
             </div>
           </div>
 
           {/* 联盟披露 —— 广告标识要显著，不能只留在页脚 */}
           <div className="bg-white rounded-lg shadow-md p-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">{t('disclosure_title')}</h2>
-            <p className="text-gray-700 leading-relaxed">{t('disclosure_text')}</p>
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">{t.disclosure_title}</h2>
+            <p className="text-gray-700 leading-relaxed">{t.disclosure_text}</p>
           </div>
         </div>
       </div>
-    </main>
+    </div>
   )
 }
